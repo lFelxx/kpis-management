@@ -296,7 +296,7 @@ public class ScheduleServiceImpl implements ScheduleService {
                 shiftTemplateRepo.findById(slot.getShiftTemplateId())
                     .map(t -> Boolean.TRUE.equals(t.getHasLunch()))
                     .orElse(false);
-            int lunch = hasLunch ? resolvedLunchMinutes(slot.getStartTime(), slot.getEndTime()) : 0;
+            int lunch = hasLunch ? lunchMinutes() : 0;
             netMinutes = Math.max(0, gross - lunch);
         }
 
@@ -316,16 +316,11 @@ public class ScheduleServiceImpl implements ScheduleService {
         );
     }
 
-    /** Descontamos almuerzo solo si el turno cruza la ventana de almuerzo (12:00-14:00). */
-    private int resolvedLunchMinutes(LocalTime start, LocalTime end) {
-        LocalTime lunchStart = LocalTime.of(12, 0);
-        LocalTime lunchEnd = LocalTime.of(14, 0);
-        if (start.isBefore(lunchEnd) && end.isAfter(lunchStart)) {
-            return configRepo.findFirstBy()
-                    .map(ScheduleConfig::getLunchMinutes)
-                    .orElse(60);
-        }
-        return 0;
+    /** Minutos de almuerzo de un turno que lo incluye: siempre se descuentan, sin importar la franja horaria. */
+    private int lunchMinutes() {
+        return configRepo.findFirstBy()
+                .map(ScheduleConfig::getLunchMinutes)
+                .orElse(60);
     }
 
     /**
