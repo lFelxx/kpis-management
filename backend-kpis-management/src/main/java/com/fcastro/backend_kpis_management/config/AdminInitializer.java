@@ -39,6 +39,15 @@ public class AdminInitializer {
     CommandLineRunner createAdminUser() {
         return args -> {
 
+            // Sembrar todos los roles: register() necesita ROLE_USER en una BD nueva
+            for (ERole name : ERole.values()) {
+                if (roleRepository.findByName(name).isEmpty()) {
+                    Role role = new Role();
+                    role.setName(name);
+                    roleRepository.save(role);
+                }
+            }
+
             if (userRepository.existsByUsername(adminUsername)) {
                 log.info("✔ Usuario ADMIN ya existe");
                 return;

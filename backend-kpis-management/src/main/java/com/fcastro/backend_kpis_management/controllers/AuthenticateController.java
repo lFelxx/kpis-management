@@ -31,7 +31,7 @@ public class AuthenticateController {
     }
 
     @PostMapping("/register")
-    @PreAuthorize("hasRole('MANAGER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
     public ResponseEntity<UserResponse> register(@Valid @RequestBody UserRequest request) { 
         return ResponseEntity.ok(authenticationService.register(request));
     }

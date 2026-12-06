@@ -2,6 +2,8 @@ package com.fcastro.backend_kpis_management.config;
 
 import java.io.IOException;
 
+import io.jsonwebtoken.JwtException;
+
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -40,7 +42,15 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         var token = authHeader.substring(7);
-        var username = jwtUtils.extractUsername(token);
+        String username;
+        try {
+            username = jwtUtils.extractUsername(token);
+        } catch (JwtException | IllegalArgumentException e) {
+            // Token expirado, malformado o con firma inválida: sigue sin autenticar y la ruta protegida responde 401
+            log.warn("Token JWT inválido: {}", e.getMessage());
+            filterChain.doFilter(request, response);
+            return;
+        }
 
         var authentication = SecurityContextHolder.getContext().getAuthentication();
 
