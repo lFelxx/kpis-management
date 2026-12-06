@@ -2,6 +2,8 @@ package com.fcastro.backend_kpis_management.config;
 
 import java.util.List;
 
+import jakarta.servlet.DispatcherType;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -41,48 +43,15 @@ public class SecurityConfiguration {
                 .exceptionHandling(e -> e.authenticationEntryPoint(authEntryPointJwt))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        // Rutas públicas (sin autenticación)
+                        // Públicas: preflight CORS, login, versión de la app y health check
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers("/", "/favicon.ico").permitAll()
-                        .requestMatchers("/api/auth/**").permitAll()
-                        .requestMatchers("/actuator/**").permitAll()
-                        .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
-                        .requestMatchers("/api/metrics/**").permitAll()
-
-                        // Rutas de asesores - GET público, otros métodos requieren autenticación
-                        .requestMatchers(HttpMethod.GET, "/api/advisers/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/me").authenticated()
-                        .requestMatchers(HttpMethod.PUT, "/api/advisers/**").hasAnyRole("ADMIN", "MANAGER")
-                        .requestMatchers(HttpMethod.POST, "/api/advisers/**").hasAnyRole("ADMIN", "MANAGER")
-                        .requestMatchers(HttpMethod.DELETE, "/api/advisers/**").hasAnyRole("ADMIN", "MANAGER")
-
-                        // Rutas de presupuesto - GET público, modificaciones solo ADMIN/MANAGER
-                        .requestMatchers(HttpMethod.GET, "/api/v1/budget-template/**").permitAll()
-                        .requestMatchers("/api/v1/budget-template/**").hasAnyRole("ADMIN", "MANAGER")
-
-                        // Rutas de ventas - Requieren autenticación
-                        .requestMatchers("/api/v1/sales/**").hasAnyRole("USER", "ADMIN", "ADVISER", "MANAGER")
-
-                        // Rutas de reporte de ventas CSV
-                        .requestMatchers(HttpMethod.POST, "/api/v1/adviser-sales-report/**")
-                        .hasAnyRole("ADMIN", "MANAGER")
-                        .requestMatchers(HttpMethod.GET, "/api/v1/adviser-sales-report/**")
-                        .hasAnyRole("USER", "ADMIN", "ADVISER", "MANAGER")
-
-                        // Rutas de horarios - GET autenticado, modificaciones solo ADMIN/MANAGER
-                        .requestMatchers(HttpMethod.GET, "/api/v1/schedule/**").authenticated()
-                        .requestMatchers("/api/v1/schedule/**").hasAnyRole("ADMIN", "MANAGER")
-
-                        // Turnos (shift templates) - GET público, modificaciones solo ADMIN/MANAGER
-                        .requestMatchers(HttpMethod.GET, "/api/v1/shift-templates/**").permitAll()
-                        .requestMatchers("/api/v1/shift-templates/**").hasAnyRole("ADMIN", "MANAGER")
-
-                        // Reglas de generación - GET autenticado, modificaciones solo ADMIN/MANAGER
-                        .requestMatchers(HttpMethod.GET, "/api/v1/generation-rules/**").authenticated()
-                        .requestMatchers("/api/v1/generation-rules/**").hasAnyRole("ADMIN", "MANAGER")
-
-                        // Cualquier otra ruta requiere autenticación
-                        .anyRequest().authenticated())
+                        .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/app/info", "/actuator/health").permitAll()
+                        // Lectura: cualquier usuario autenticado
+                        .requestMatchers(HttpMethod.GET, "/api/**").authenticated()
+                        // Escritura (POST/PUT/DELETE, incluido el registro de usuarios): solo ADMIN o MANAGER
+                        .anyRequest().hasAnyRole("ADMIN", "MANAGER"))
                 .authenticationProvider(authenticationProvider())
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();

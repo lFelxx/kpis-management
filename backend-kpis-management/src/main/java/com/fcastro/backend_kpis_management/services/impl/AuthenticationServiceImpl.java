@@ -9,6 +9,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import com.fcastro.backend_kpis_management.exceptions.BusinessException;
 import com.fcastro.backend_kpis_management.mapper.UserMapper;
 import com.fcastro.backend_kpis_management.model.dto.authentication.AuthenticationRequest;
 import com.fcastro.backend_kpis_management.model.dto.authentication.AuthenticationResponse;
@@ -38,23 +39,20 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     @Override
     public UserResponse register(UserRequest userRequest) {
         if (userRepository.existsByUsername(userRequest.getUsername())) {
-            throw new RuntimeException("El nombre de usuario ya está en uso.");
+            throw new BusinessException("El nombre de usuario ya está en uso.");
         }
 
         if (userRepository.existsByEmail(userRequest.getEmail())) {
-            throw new RuntimeException("El email ya está registrado.");
+            throw new BusinessException("El email ya está registrado.");
         }
 
-        // Obtener los roles USER y ADMIN desde la base de datos
-        Role roleUser= roleRepository.findByName(ERole.ROLE_USER)
-        .orElseThrow(() -> new RuntimeException("Rol USER no encontrado"));
-
-        Role roleAdmin = roleRepository.findByName(ERole.ROLE_ADMIN)
-        .orElseThrow(() -> new RuntimeException("Rol ADMIN no encontrado"));
+        // Los usuarios nuevos solo leen; la escritura (ADMIN/MANAGER) se asigna aparte, nunca por defecto.
+        Role roleUser = roleRepository.findByName(ERole.ROLE_USER)
+                .orElseThrow(() -> new IllegalStateException("Rol USER no encontrado"));
 
         // Convertir DTO a entidad
         User user = UserMapper.toEntity(userRequest, passwordEncoder);
-        user.setRoles(Set.of(roleUser, roleAdmin));
+        user.setRoles(Set.of(roleUser));
         user.setActive(true);
 
         // Guardar el usuario
