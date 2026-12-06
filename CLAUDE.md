@@ -66,11 +66,11 @@ C:\Programacion\kpis-ml-service\          ← Microservicio ML (repo separado, m
 
 ### Roles y seguridad
 
-**Rutas públicas** (sin token): `GET /api/advisers/**`, `GET /api/v1/budget-template/**`, `/api/auth/**`, `/api/metrics/**`
+**Rutas públicas** (sin token): solo `POST /api/auth/login`, `GET /api/app/info` y `GET /actuator/health`. Todo `GET /api/**` requiere token; todo POST/PUT/DELETE (incluido `/api/auth/register`) requiere ADMIN o MANAGER.
 
 **Roles:**
 - `ROLE_ADMIN` / `ROLE_MANAGER` — gestión completa (crear asesores, subir presupuesto, subir CSV)
-- `ROLE_USER` — consulta y operaciones básicas
+- `ROLE_USER` — solo lectura (es el rol que recibe un usuario nuevo de `register`)
 
 **JWT:** header `Authorization: Bearer <token>`, expiración 1h, secret en `jwt.secret`.
 **CORS:** localhost:3000/5173/4173, kpis-management.vercel.app, kpis-management.online, 84.247.165.126.
@@ -242,18 +242,17 @@ src/
 
 ## Variables de Entorno
 
-### Backend (`application.properties`)
+### Backend (variables de entorno; `application.properties` solo las referencia)
+El repo es público: **ningún secreto va en `application.properties`**.
 ```properties
-spring.datasource.url=jdbc:mysql://localhost:3306/kpismanagement
-spring.datasource.username=root
-spring.datasource.password=password
-jwt.secret=<secret_base64>
-jwt.expiration=3600000
-ml.service.url=http://localhost:8000
-APP_ADMIN_USERNAME=admin
-APP_ADMIN_EMAIL=admin@example.com
-APP_ADMIN_PASSWORD=password
+DB_URL=jdbc:mysql://localhost:3306/kpis_management?useSSL=false&allowPublicKeyRetrieval=true
+DB_USERNAME=root
+DB_PASSWORD=<contraseña>
+JWT_SECRET=<base64, mínimo 32 bytes>
+APP_ADMIN_PASSWORD=<contraseña del admin inicial>
+# Opcionales: APP_ADMIN_USERNAME (admin), APP_ADMIN_EMAIL, ML_SERVICE_URL (http://localhost:8000), JWT_EXPIRATION_MS (3600000)
 ```
+Los tests usan `src/test/resources/application-test.properties` (H2 + secreto de prueba).
 
 ### Frontend (`.env`)
 ```env

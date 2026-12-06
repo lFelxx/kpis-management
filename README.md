@@ -103,14 +103,24 @@ cd backend-kpis-management
 
 2. Configurar la base de datos MySQL:
    - Crear una base de datos llamada `kpis_management`
-   - Editar `src/main/resources/application.properties` con tus credenciales de MySQL:
-   ```properties
-   spring.datasource.url=jdbc:mysql://localhost:3306/kpis_management
-   spring.datasource.username=tu_usuario
-   spring.datasource.password=tu_contraseña
+   - Las credenciales **no** van en `application.properties`: se leen de variables de entorno
+     (nunca commitees secretos, el repositorio es público):
+
+   | Variable | Ejemplo / descripción |
+   |---|---|
+   | `DB_URL` | `jdbc:mysql://localhost:3306/kpis_management?useSSL=false&allowPublicKeyRetrieval=true` |
+   | `DB_USERNAME` | usuario de MySQL |
+   | `DB_PASSWORD` | contraseña de MySQL |
+   | `JWT_SECRET` | secreto en Base64 de al menos 32 bytes |
+   | `APP_ADMIN_PASSWORD` | contraseña del usuario admin que se crea al primer arranque |
+   | `APP_ADMIN_USERNAME`, `APP_ADMIN_EMAIL`, `ML_SERVICE_URL`, `JWT_EXPIRATION_MS` | opcionales (tienen valor por defecto) |
+
+   Para generar un `JWT_SECRET` en PowerShell:
+   ```powershell
+   [Convert]::ToBase64String((1..48 | ForEach-Object { Get-Random -Maximum 256 }))
    ```
 
-3. Compilar y ejecutar el backend:
+3. Compilar y ejecutar el backend (con las variables anteriores definidas en la terminal o en el IDE):
 ```bash
 mvn clean install
 mvn spring-boot:run
