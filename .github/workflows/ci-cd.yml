@@ -25,7 +25,9 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
-      - name: Run tests
+      # JaCoCo (report + check de cobertura mínima de líneas) va ligado a la fase test;
+      # no se ejecuta verify, así que MigrationIT (failsafe, requiere Docker y el dump) queda fuera.
+      - name: Run tests + cobertura mínima
         run: |
           chmod +x mvnw
           ./mvnw test -B -Dgroups="!local"
@@ -61,8 +63,11 @@ jobs:
       - name: Type-check
         run: npx tsc --noEmit
 
-      - name: Run tests
-        run: npm test
+      - name: Lint
+        run: npm run lint
+
+      - name: Run tests + cobertura mínima
+        run: npm run test:coverage
 
   # ── Deploy to Dokploy ─────────────────────────────────────────────────────────
   deploy:

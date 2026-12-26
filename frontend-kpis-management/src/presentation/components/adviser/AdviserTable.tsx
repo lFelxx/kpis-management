@@ -1,6 +1,9 @@
 import { Adviser, TEAM_ROLE_LABELS } from "../../../core/domain/Adviser/Adviser";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
+import { useAuthStore } from "../../stores/auth/auth.store";
+import { useSalesReportStore } from "../../stores/salesReport/salesReport.store";
+import { cutoffYearMonth, useReportingDateStore } from "../../stores/ui/reportingDate.store";
 import { UpdateAllGoalsModal } from "./modals/UpdateAllGoalsModal";
 
 interface AdviserTableProps {
@@ -12,17 +15,36 @@ interface AdviserTableProps {
   onEditUpt?: (adviser: Adviser) => void;
 }
 
+export const CSV_MONTH_MESSAGE = "Este mes ya tiene reporte CSV; las ventas se cargan desde el archivo";
+
 const EMERALD = '#34d399';
 const CYAN    = '#22d3ee';
 
 export const AdviserTable = ({
   advisers,
-  hideActions = false,
+  hideActions: hideActionsProp = false,
   onEdit,
   onDelete,
   onSum,
   onEditUpt,
 }: AdviserTableProps) => {
+  const canWrite = useAuthStore((s) => s.hasPermission('DATA_WRITE'));
+  const hideActions = hideActionsProp || !canWrite;
+  const cutoffDate = useReportingDateStore((s) => s.cutoffDate);
+  const fetchReports = useSalesReportStore((s) => s.fetchReports);
+  const { year, month } = cutoffYearMonth(cutoffDate);
+  // Solo vale el dato si corresponde al mes de corte; si no, se bloquea hasta verificar (el backend es la regla definitiva)
+  const monthState = useSalesReportStore((s) =>
+    s.loadedPeriod?.year === year && s.loadedPeriod.month === month
+      ? (s.reports.length > 0 ? 'csv' : 'free')
+      : 'unknown');
+  const sumBlockedReason =
+    monthState === 'csv' ? CSV_MONTH_MESSAGE
+    : monthState === 'unknown' ? 'Verificando si el mes tiene reporte CSV...'
+    : null;
+  useEffect(() => {
+    if (!hideActions) fetchReports(year, month);
+  }, [year, month, hideActions, fetchReports]);
   const [isUpdateGoalsModalOpen, setIsUpdateGoalsModalOpen] = useState<boolean>(false);
 
   return (
@@ -209,14 +231,18 @@ export const AdviserTable = ({
                               }}
                             >Editar</button>
                             <button
-                              onClick={() => onSum?.(adviser)}
-                              className="px-2.5 py-1 rounded-lg text-xs font-black uppercase tracking-widest transition-all cursor-pointer"
+                              onClick={() => { if (!sumBlockedReason) onSum?.(adviser); }}
+                              aria-disabled={sumBlockedReason ? true : undefined}
+                              aria-describedby={sumBlockedReason ? `sum-reason-${adviser.id}` : undefined}
+                              title={sumBlockedReason ?? undefined}
+                              className={`px-2.5 py-1 rounded-lg text-xs font-black uppercase tracking-widest transition-all ${sumBlockedReason ? 'cursor-not-allowed opacity-40' : 'cursor-pointer'}`}
                               style={{
                                 color: EMERALD,
                                 background: `${EMERALD}12`,
                                 border: `1px solid ${EMERALD}25`,
                               }}
                             >Sumar</button>
+                            {sumBlockedReason && <span id={`sum-reason-${adviser.id}`} className="sr-only">{sumBlockedReason}</span>}
                             <button
                               onClick={() => onEditUpt?.(adviser)}
                               className="px-2.5 py-1 rounded-lg text-xs font-black uppercase tracking-widest transition-all cursor-pointer"

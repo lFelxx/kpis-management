@@ -1,5 +1,6 @@
 package com.fcastro.backend_kpis_management.services.impl;
 
+import com.fcastro.backend_kpis_management.util.MonthWindow;
 import com.fcastro.backend_kpis_management.client.MlServiceClient;
 import com.fcastro.backend_kpis_management.exceptions.ResourceNotFoundException;
 import com.fcastro.backend_kpis_management.model.dto.budget.DailyDistributionResponse;
@@ -7,18 +8,23 @@ import com.fcastro.backend_kpis_management.model.dto.prediction.*;
 import com.fcastro.backend_kpis_management.model.enums.TeamRole;
 import com.fcastro.backend_kpis_management.model.entities.Adviser;
 import com.fcastro.backend_kpis_management.model.entities.MonthlySummary;
-import com.fcastro.backend_kpis_management.model.entities.Sale;
 import com.fcastro.backend_kpis_management.repositories.AdviserRepository;
 import com.fcastro.backend_kpis_management.repositories.MonthlySummaryRepository;
 import com.fcastro.backend_kpis_management.repositories.SaleRepository;
+import com.fcastro.backend_kpis_management.services.AdviserService;
 import com.fcastro.backend_kpis_management.services.BudgetTemplateService;
+import com.fcastro.backend_kpis_management.services.GoalResolver;
 import com.fcastro.backend_kpis_management.services.PredictionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.Clock;
 import java.time.LocalDate;
+import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 @Service
@@ -26,113 +32,134 @@ import java.util.stream.Collectors;
 public class PredictionServiceImpl implements PredictionService {
 
     private final AdviserRepository adviserRepository;
+    private final AdviserService adviserService;
     private final MonthlySummaryRepository monthlySummaryRepository;
     private final SaleRepository saleRepository;
     private final BudgetTemplateService budgetTemplateService;
     private final MlServiceClient mlServiceClient;
+    private final GoalResolver goalResolver;
+    private final Clock clock;
 
     // ── Predicción de cierre por asesor ──────────────────────────────────────
 
     @Override
-    public ClosingPredictionResponse predictClosingForAdviser(Long adviserId, int year, int month) {
-        Adviser adviser = findAdviserOrThrow(adviserId);
-        LocalDate today = LocalDate.now();
-        LocalDate firstDay = LocalDate.of(year, month, 1);
-        LocalDate lastDay = firstDay.withDayOfMonth(firstDay.lengthOfMonth());
-        LocalDate cutoff = isFutureOrCurrentMonth(today, year, month) ? today : lastDay;
+    public ClosingPredictionResponse predictClosingForAdviser(Long storeId, Long adviserId, int year, int month) {
+        return mlServiceClient.predictClosing(closingRequest(storeId, adviserId, year, month));
+    }
 
-        List<DailySaleDto> currentSales = buildCurrentDailySales(adviser, firstDay, cutoff);
-        List<HistoricalMonthDto> history = buildHistoricalMonths(adviser, year, month);
-        double goal = resolveFullMonthGoal(adviserId, year, month);
-        List<DailySaleDto> dailyBudget = buildDailyBudget(adviserId, year, month);
-
-        return mlServiceClient.predictClosing(new ClosingPredictionRequest(
+    private ClosingPredictionRequest closingRequest(Long storeId, Long adviserId, int year, int month) {
+        Adviser adviser = adviserService.requireReadable(storeId, adviserId);
+        MonthWindow window = monthWindow(LocalDate.now(clock), year, month);
+        Batch data = load(storeId, List.of(adviser), year, month, window);
+        List<DailySaleDto> currentSales = data.current(adviserId);
+        return new ClosingPredictionRequest(
                 adviserId,
                 fullName(adviser),
                 year, month,
-                cutoff.getDayOfMonth(),
-                lastDay.getDayOfMonth(),
+                window.elapsedDays(),
+                window.last().getDayOfMonth(),
                 sumSales(currentSales),
-                goal,
+                goalResolver.fullMonth(storeId, adviser, year, month),
                 currentSales,
-                history,
-                dailyBudget
-        ));
+                data.history(adviserId),
+                data.budget(adviserId)
+        );
     }
 
     // ── Detección de riesgo por asesor ────────────────────────────────────────
 
     @Override
-    public RiskDetectionResponse detectRiskForAdviser(Long adviserId, int year, int month) {
-        Adviser adviser = findAdviserOrThrow(adviserId);
-        LocalDate today = LocalDate.now();
-        LocalDate firstDay = LocalDate.of(year, month, 1);
-        LocalDate lastDay = firstDay.withDayOfMonth(firstDay.lengthOfMonth());
-        LocalDate cutoff = isFutureOrCurrentMonth(today, year, month) ? today : lastDay;
+    public RiskDetectionResponse detectRiskForAdviser(Long storeId, Long adviserId, int year, int month) {
+        return mlServiceClient.detectRisk(riskRequest(storeId, adviserId, year, month));
+    }
 
-        List<DailySaleDto> currentSales = buildCurrentDailySales(adviser, firstDay, cutoff);
-        List<HistoricalMonthDto> history = buildHistoricalMonths(adviser, year, month);
-        double goal = resolveFullMonthGoal(adviserId, year, month);
-        List<DailySaleDto> dailyBudget = buildDailyBudget(adviserId, year, month);
-
-        return mlServiceClient.detectRisk(new RiskDetectionRequest(
+    private RiskDetectionRequest riskRequest(Long storeId, Long adviserId, int year, int month) {
+        Adviser adviser = adviserService.requireReadable(storeId, adviserId);
+        MonthWindow window = monthWindow(LocalDate.now(clock), year, month);
+        Batch data = load(storeId, List.of(adviser), year, month, window);
+        return new RiskDetectionRequest(
                 adviserId,
                 fullName(adviser),
-                cutoff.getDayOfMonth(),
-                lastDay.getDayOfMonth(),
-                sumSales(currentSales),
-                goal,
-                history,
-                dailyBudget
-        ));
+                window.elapsedDays(),
+                window.last().getDayOfMonth(),
+                sumSales(data.current(adviserId)),
+                goalResolver.fullMonth(storeId, adviser, year, month),
+                data.history(adviserId),
+                data.budget(adviserId)
+        );
     }
 
     // ── Proyección de cierre de tienda ────────────────────────────────────────
 
     @Override
-    public StoreClosingResponse predictStoreClosing(int year, int month) {
-        LocalDate today = LocalDate.now();
-        LocalDate firstDay = LocalDate.of(year, month, 1);
-        LocalDate lastDay = firstDay.withDayOfMonth(firstDay.lengthOfMonth());
-        LocalDate cutoff = isFutureOrCurrentMonth(today, year, month) ? today : lastDay;
+    public StoreClosingResponse predictStoreClosing(Long storeId, int year, int month) {
+        return mlServiceClient.predictStoreClosing(storeClosingRequest(storeId, year, month));
+    }
 
-        List<Adviser> activeAdvisers = adviserRepository.findAllActiveSellingAdvisers(TeamRole.NON_SELLING);
-        List<Long> adviserIds = activeAdvisers.stream().map(Adviser::getId).toList();
+    @Override
+    public Map<Long, StoreClosingResponse> predictStoreClosings(Collection<Long> storeIds, int year, int month) {
+        // JPA en este hilo (sesión/transacción del request); solo las llamadas HTTP al ML van en paralelo
+        Map<Long, StoreClosingRequest> requests = new LinkedHashMap<>();
+        storeIds.forEach(id -> requests.put(id, storeClosingRequest(id, year, month)));
+        return requests.isEmpty() ? Map.of() : mlServiceClient.predictStoreClosings(requests);
+    }
 
-        Map<Long, Double> goals = resolveFullMonthGoalsForAll(adviserIds, year, month);
+    private StoreClosingRequest storeClosingRequest(Long storeId, int year, int month) {
+        MonthWindow window = monthWindow(LocalDate.now(clock), year, month);
+
+        List<Adviser> activeAdvisers = adviserRepository.findActiveSellingByStore(storeId, TeamRole.NON_SELLING);
+        Map<Long, Double> goals = goalResolver.fullMonth(storeId, activeAdvisers, year, month);
         double storeGoal = goals.values().stream().mapToDouble(Double::doubleValue).sum();
 
+        Batch data = load(storeId, activeAdvisers, year, month, window);
         List<AdviserInputDto> adviserInputs = activeAdvisers.stream()
-                .map(adviser -> buildAdviserInput(adviser, year, month, firstDay, cutoff, goals))
+                .map(adviser -> new AdviserInputDto(
+                        adviser.getId(),
+                        fullName(adviser),
+                        sumSales(data.current(adviser.getId())),
+                        goals.getOrDefault(adviser.getId(), 0.0),
+                        data.history(adviser.getId()),
+                        data.budget(adviser.getId())))
                 .toList();
 
-        return mlServiceClient.predictStoreClosing(new StoreClosingRequest(
+        return new StoreClosingRequest(
                 year, month,
-                cutoff.getDayOfMonth(),
-                lastDay.getDayOfMonth(),
+                window.elapsedDays(),
+                window.last().getDayOfMonth(),
                 storeGoal,
                 adviserInputs
-        ));
+        );
     }
 
     // ── Patrones de ventas por asesor ─────────────────────────────────────────
 
     @Override
-    public PatternResponse analyzePatternsForAdviser(Long adviserId) {
-        Adviser adviser = findAdviserOrThrow(adviserId);
-        List<HistoricalMonthDto> history = buildHistoricalMonths(adviser, LocalDate.now().getYear(), LocalDate.now().getMonthValue());
+    public PatternResponse analyzePatternsForAdviser(Long storeId, Long adviserId) {
+        return mlServiceClient.analyzePatterns(patternRequest(storeId, adviserId));
+    }
 
-        return mlServiceClient.analyzePatterns(new PatternRequest(adviserId, history));
+    private PatternRequest patternRequest(Long storeId, Long adviserId) {
+        Adviser adviser = adviserService.requireReadable(storeId, adviserId);
+        LocalDate today = LocalDate.now(clock);
+        Batch data = load(storeId, List.of(adviser), today.getYear(), today.getMonthValue(), monthWindow(today, today.getYear(), today.getMonthValue()));
+        return new PatternRequest(adviserId, data.history(adviserId));
     }
 
     // ── Insight de IA por asesor ──────────────────────────────────────────────
 
     @Override
-    public AdviserInsightResponse getAdviserInsight(Long adviserId, int year, int month) {
-        ClosingPredictionResponse closing  = predictClosingForAdviser(adviserId, year, month);
-        RiskDetectionResponse     risk     = detectRiskForAdviser(adviserId, year, month);
-        PatternResponse           patterns = safeAnalyzePatterns(adviserId);
-        AnomalyResponse           anomalies = safeDetectAnomalies(adviserId, year, month);
+    public AdviserInsightResponse getAdviserInsight(Long storeId, Long adviserId, int year, int month) {
+        ClosingPredictionRequest closingReq = closingRequest(storeId, adviserId, year, month);
+        RiskDetectionRequest riskReq = riskRequest(storeId, adviserId, year, month);
+        // patrones y anomalías son opcionales: si no se pueden armar o fallan, el insight sigue sin ellos
+        PatternRequest patternReq = safe(() -> patternRequest(storeId, adviserId));
+        AnomalyRequest anomalyReq = safe(() -> anomalyRequest(storeId, adviserId, year, month));
+
+        MlServiceClient.InsightParts parts = mlServiceClient.fetchInsightParts(closingReq, riskReq, patternReq, anomalyReq);
+        ClosingPredictionResponse closing = parts.closing();
+        RiskDetectionResponse risk = parts.risk();
+        PatternResponse patterns = parts.patterns();
+        AnomalyResponse anomalies = parts.anomalies();
 
         // closing ya contiene adviserName implícitamente; usamos risk.adviserName() que
         // viene del campo adviser_name del ML service (ambos lo incluyen).
@@ -165,17 +192,9 @@ public class PredictionServiceImpl implements PredictionService {
         ));
     }
 
-    private PatternResponse safeAnalyzePatterns(Long adviserId) {
+    private static <T> T safe(Supplier<T> supplier) {
         try {
-            return analyzePatternsForAdviser(adviserId);
-        } catch (Exception e) {
-            return null;
-        }
-    }
-
-    private AnomalyResponse safeDetectAnomalies(Long adviserId, int year, int month) {
-        try {
-            return detectAnomaliesForAdviser(adviserId, year, month);
+            return supplier.get();
         } catch (Exception e) {
             return null;
         }
@@ -184,121 +203,91 @@ public class PredictionServiceImpl implements PredictionService {
     // ── Detección de anomalías por asesor ─────────────────────────────────────
 
     @Override
-    public AnomalyResponse detectAnomaliesForAdviser(Long adviserId, int year, int month) {
-        Adviser adviser = findAdviserOrThrow(adviserId);
-        LocalDate today = LocalDate.now();
-        LocalDate firstDay = LocalDate.of(year, month, 1);
-        LocalDate lastDay = firstDay.withDayOfMonth(firstDay.lengthOfMonth());
-        LocalDate cutoff = isFutureOrCurrentMonth(today, year, month) ? today : lastDay;
-
-        List<DailySaleDto> currentSales = buildCurrentDailySales(adviser, firstDay, cutoff);
-        List<HistoricalMonthDto> history = buildHistoricalMonths(adviser, year, month);
-
-        return mlServiceClient.detectAnomalies(new AnomalyRequest(adviserId, currentSales, history));
+    public AnomalyResponse detectAnomaliesForAdviser(Long storeId, Long adviserId, int year, int month) {
+        return mlServiceClient.detectAnomalies(anomalyRequest(storeId, adviserId, year, month));
     }
 
-    // ── Construcción de datos ─────────────────────────────────────────────────
-
-    private AdviserInputDto buildAdviserInput(Adviser adviser, int year, int month,
-                                               LocalDate firstDay, LocalDate today,
-                                               Map<Long, Double> goals) {
-        List<DailySaleDto> currentSales = buildCurrentDailySales(adviser, firstDay, today);
-        List<HistoricalMonthDto> history = buildHistoricalMonths(adviser, year, month);
-        double goal = goals.getOrDefault(adviser.getId(), 0.0);
-        List<DailySaleDto> dailyBudget = buildDailyBudget(adviser.getId(), year, month);
-
-        return new AdviserInputDto(
-                adviser.getId(),
-                fullName(adviser),
-                sumSales(currentSales),
-                goal,
-                history,
-                dailyBudget
-        );
+    private AnomalyRequest anomalyRequest(Long storeId, Long adviserId, int year, int month) {
+        Adviser adviser = adviserService.requireReadable(storeId, adviserId);
+        MonthWindow window = monthWindow(LocalDate.now(clock), year, month);
+        Batch data = load(storeId, List.of(adviser), year, month, window);
+        return new AnomalyRequest(adviserId, data.current(adviserId), data.history(adviserId));
     }
 
-    private List<DailySaleDto> buildDailyBudget(Long adviserId, int year, int month) {
+    // ── Construcción de datos (en lote) ───────────────────────────────────────
+
+    /** Datos de varios asesores cargados con una consulta por tabla, no una por asesor y mes. */
+    private Batch load(Long storeId, List<Adviser> advisers, int year, int month, MonthWindow window) {
+        List<Long> ids = advisers.stream().map(Adviser::getId).toList();
+        Map<Long, List<MonthlySummary>> summaries = ids.isEmpty() ? Map.of()
+                : monthlySummaryRepository
+                        .findByAdviserIdInAndYearLessThanEqualOrderByAdviserIdAscYearAscMonthAsc(ids, year)
+                        .stream()
+                        .filter(sm -> !isCurrentMonth(sm, year, month))
+                        .collect(Collectors.groupingBy(sm -> sm.getAdviser().getId()));
+
+        // un solo rango de fechas que cubre el mes actual y todos los meses históricos
+        LocalDate from = window.first();
+        LocalDate to = window.cutoff();
+        for (List<MonthlySummary> list : summaries.values()) {
+            for (MonthlySummary sm : list) {
+                MonthWindow w = MonthWindow.of(sm.getYear(), sm.getMonth(), null);
+                if (w.first().isBefore(from)) from = w.first();
+                if (w.last().isAfter(to)) to = w.last();
+            }
+        }
+        Map<Long, List<SaleRepository.DailySale>> sales = ids.isEmpty() ? Map.of()
+                : saleRepository.findDailySales(ids, from, to).stream()
+                        .collect(Collectors.groupingBy(SaleRepository.DailySale::adviserId));
+
+        return new Batch(window, summaries, sales, loadBudgetDays(storeId, advisers, year, month));
+    }
+
+    /** La plantilla se carga una vez por request y se filtra por asesor en memoria. */
+    private List<DailyDistributionResponse> loadBudgetDays(Long storeId, List<Adviser> advisers, int year, int month) {
+        if (advisers.isEmpty()) return List.of();
         try {
-            return budgetTemplateService.getByYearAndMonth(year, month)
-                    .days().stream()
-                    .filter(d -> !d.excludedAdviserIds().contains(adviserId))
-                    .map(d -> new DailySaleDto(d.date().toString(), d.goalPerAdviser(), d.weightPercentage()))
-                    .toList();
+            return budgetTemplateService.getByYearAndMonth(storeId, year, month).days();
         } catch (ResourceNotFoundException e) {
             return List.of();
         }
     }
 
-    private List<DailySaleDto> buildCurrentDailySales(Adviser adviser, LocalDate from, LocalDate to) {
-        return saleRepository.findByAdviserAndSaleDateBetween(adviser, from, to).stream()
-                .map(this::toDailySaleDto)
-                .toList();
-    }
+    private record Batch(MonthWindow window,
+                         Map<Long, List<MonthlySummary>> summaries,
+                         Map<Long, List<SaleRepository.DailySale>> sales,
+                         List<DailyDistributionResponse> budgetDays) {
 
-    private List<HistoricalMonthDto> buildHistoricalMonths(Adviser adviser, int currentYear, int currentMonth) {
-        return monthlySummaryRepository
-                .findByAdviserIdAndYearLessThanEqualOrderByYearAscMonthAsc(adviser.getId(), currentYear)
-                .stream()
-                .filter(s -> !isCurrentMonth(s, currentYear, currentMonth))
-                .map(this::toHistoricalMonthDto)
-                .toList();
-    }
-
-    private double resolveFullMonthGoal(Long adviserId, int year, int month) {
-        try {
-            return budgetTemplateService
-                    .calculateFullMonthGoalsPerAdviser(year, month, List.of(adviserId))
-                    .getOrDefault(adviserId, 0.0);
-        } catch (Exception e) {
-            return monthlySummaryRepository
-                    .findByAdviserIdAndYearAndMonth(adviserId, year, month)
-                    .map(MonthlySummary::getGoal)
-                    .orElse(0.0);
+        List<DailySaleDto> current(Long adviserId) {
+            return salesBetween(adviserId, window.first(), window.cutoff());
         }
-    }
 
-    private Map<Long, Double> resolveFullMonthGoalsForAll(List<Long> adviserIds, int year, int month) {
-        try {
-            return budgetTemplateService.calculateFullMonthGoalsPerAdviser(year, month, adviserIds);
-        } catch (Exception e) {
-            return adviserIds.stream().collect(Collectors.toMap(
-                    id -> id,
-                    id -> monthlySummaryRepository
-                            .findByAdviserIdAndYearAndMonth(id, year, month)
-                            .map(MonthlySummary::getGoal)
-                            .orElse(0.0)
-            ));
+        List<HistoricalMonthDto> history(Long adviserId) {
+            return summaries.getOrDefault(adviserId, List.of()).stream()
+                    .map(sm -> {
+                        MonthWindow w = MonthWindow.of(sm.getYear(), sm.getMonth(), null);
+                        return new HistoricalMonthDto(sm.getYear(), sm.getMonth(), sm.getTotalSales(), sm.getGoal(),
+                                salesBetween(adviserId, w.first(), w.last()));
+                    })
+                    .toList();
         }
-    }
 
-    // ── Mapeos ────────────────────────────────────────────────────────────────
+        List<DailySaleDto> budget(Long adviserId) {
+            return budgetDays.stream()
+                    .filter(d -> !d.excludedAdviserIds().contains(adviserId))
+                    .map(d -> new DailySaleDto(d.date().toString(), d.goalPerAdviser(), d.weightPercentage()))
+                    .toList();
+        }
 
-    private DailySaleDto toDailySaleDto(Sale sale) {
-        return new DailySaleDto(sale.getSaleDate().toString(), sale.getAmount(), 0.0);
-    }
-
-    private HistoricalMonthDto toHistoricalMonthDto(MonthlySummary summary) {
-        LocalDate from = LocalDate.of(summary.getYear(), summary.getMonth(), 1);
-        LocalDate to = from.withDayOfMonth(from.lengthOfMonth());
-
-        List<DailySaleDto> dailySales = saleRepository
-                .findByAdviserAndSaleDateBetween(summary.getAdviser(), from, to).stream()
-                .map(this::toDailySaleDto)
-                .toList();
-
-        return new HistoricalMonthDto(
-                summary.getYear(), summary.getMonth(),
-                summary.getTotalSales(), summary.getGoal(),
-                dailySales
-        );
+        private List<DailySaleDto> salesBetween(Long adviserId, LocalDate from, LocalDate to) {
+            return sales.getOrDefault(adviserId, List.of()).stream()
+                    .filter(sale -> !sale.date().isBefore(from) && !sale.date().isAfter(to))
+                    .map(sale -> new DailySaleDto(sale.date().toString(), sale.amount(), 0.0))
+                    .toList();
+        }
     }
 
     // ── Utilidades ────────────────────────────────────────────────────────────
-
-    private Adviser findAdviserOrThrow(Long adviserId) {
-        return adviserRepository.findById(adviserId)
-                .orElseThrow(() -> new ResourceNotFoundException("Asesor no encontrado con ID: " + adviserId));
-    }
 
     private String fullName(Adviser adviser) {
         return adviser.getName() + " " + adviser.getLastname();
@@ -312,8 +301,10 @@ public class PredictionServiceImpl implements PredictionService {
         return summary.getYear() == year && summary.getMonth() == month;
     }
 
-    private boolean isFutureOrCurrentMonth(LocalDate today, int year, int month) {
-        return today.getYear() < year
-                || (today.getYear() == year && today.getMonthValue() <= month);
+    /** Corte: hoy en el mes en curso, el último día en un mes pasado y la víspera del día 1 en uno futuro (sin días transcurridos). */
+    private MonthWindow monthWindow(LocalDate today, int year, int month) {
+        MonthWindow full = MonthWindow.of(year, month, null);
+        if (today.isBefore(full.first())) return MonthWindow.of(year, month, full.first().minusDays(1));
+        return MonthWindow.of(year, month, today.isAfter(full.last()) ? full.last() : today);
     }
 }

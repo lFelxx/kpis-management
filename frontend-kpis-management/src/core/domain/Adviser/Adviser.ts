@@ -33,7 +33,6 @@ export interface Adviser {
   id: string;
   name: string;
   lastName: string;
-  sales: number;
   goalValue: number;
   fullMonthGoal?: number;
   currentMonthSales?: number;

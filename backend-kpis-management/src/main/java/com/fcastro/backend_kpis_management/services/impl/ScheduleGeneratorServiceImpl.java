@@ -11,7 +11,6 @@ import com.fcastro.backend_kpis_management.repositories.GenerationRuleRepository
 import com.fcastro.backend_kpis_management.repositories.ScheduleConfigRepository;
 import com.fcastro.backend_kpis_management.repositories.ScheduleSlotRepository;
 import com.fcastro.backend_kpis_management.repositories.ShiftTemplateRepository;
-import com.fcastro.backend_kpis_management.repositories.WeeklyScheduleRepository;
 import com.fcastro.backend_kpis_management.services.ScheduleGeneratorService;
 import com.fcastro.backend_kpis_management.services.ScheduleService;
 import lombok.RequiredArgsConstructor;
@@ -52,7 +51,6 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class ScheduleGeneratorServiceImpl implements ScheduleGeneratorService {
 
-    private final WeeklyScheduleRepository scheduleRepo;
     private final ScheduleSlotRepository slotRepo;
     private final GenerationRuleRepository ruleRepo;
     private final ShiftTemplateRepository templateRepo;
@@ -61,24 +59,22 @@ public class ScheduleGeneratorServiceImpl implements ScheduleGeneratorService {
 
     @Override
     @Transactional
-    public WeeklyScheduleResponse generate(Long scheduleId) {
-        WeeklySchedule schedule = scheduleRepo.findById(scheduleId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
-                        "Horario no encontrado: " + scheduleId));
+    public WeeklyScheduleResponse generate(Long storeId, Long scheduleId) {
+        WeeklySchedule schedule = scheduleService.requireSchedule(storeId, scheduleId);
 
         if ("PUBLISHED".equals(schedule.getStatus())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "No se puede regenerar un horario publicado");
         }
 
-        List<GenerationRule> rules = ruleRepo.findAllByOrderBySortOrderAscIdAsc();
+        List<GenerationRule> rules = ruleRepo.findByShiftTemplateStoreIdOrderBySortOrderAscIdAsc(storeId);
         if (rules.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "No hay reglas de generación configuradas. Configúralas en el panel de horario.");
         }
 
-        ScheduleConfig config = configRepo.findFirstBy().orElseGet(ScheduleConfig::new);
-        ShiftTemplate libreTemplate = findLibreTemplate();
+        ScheduleConfig config = configRepo.findByStoreId(storeId).orElseGet(ScheduleConfig::new);
+        ShiftTemplate libreTemplate = findLibreTemplate(storeId);
         List<ScheduleSlot> slots = schedule.getSlots();
 
         // Single staff pool: all advisers + auxiliaries, ordered by ID for stability.
@@ -99,7 +95,7 @@ public class ScheduleGeneratorServiceImpl implements ScheduleGeneratorService {
         }
 
         slotRepo.saveAll(slots);
-        return scheduleService.getById(scheduleId);
+        return scheduleService.getById(storeId, scheduleId);
     }
 
     /**
@@ -202,8 +198,8 @@ public class ScheduleGeneratorServiceImpl implements ScheduleGeneratorService {
         return rule.getAdvisersPerDay() + aux;
     }
 
-    private ShiftTemplate findLibreTemplate() {
-        return templateRepo.findByActiveTrueOrderBySortOrderAscIdAsc().stream()
+    private ShiftTemplate findLibreTemplate(Long storeId) {
+        return templateRepo.findByStoreIdAndActiveTrueOrderBySortOrderAscIdAsc(storeId).stream()
                 .filter(t -> Boolean.TRUE.equals(t.getIsRest()))
                 .findFirst().orElse(null);
     }

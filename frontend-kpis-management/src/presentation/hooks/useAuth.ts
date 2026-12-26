@@ -16,7 +16,7 @@ export const useAuth = () => {
         try {
             const loggedUser = await login(credentials);
             return loggedUser;
-        } catch (error) {
+        } catch {
             return null;
         }
     };
@@ -24,7 +24,7 @@ export const useAuth = () => {
     const handleLogout = async () => {
         try {
             await logout();
-        } catch (error) {
+        } catch {
             // intentionally ignored
         }
     };
@@ -32,7 +32,7 @@ export const useAuth = () => {
     const handleCheckAuth = async (): Promise<User | null> => {
         try {
             return await checkAuth();
-        } catch (error) {
+        } catch {
             return null;
         }
     };

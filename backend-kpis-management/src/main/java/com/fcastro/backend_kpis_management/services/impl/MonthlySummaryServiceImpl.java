@@ -1,5 +1,6 @@
 package com.fcastro.backend_kpis_management.services.impl;
 
+import com.fcastro.backend_kpis_management.exceptions.AdviserNotFoundException;
 import java.time.LocalDate;
 
 import org.springframework.stereotype.Service;
@@ -35,7 +36,7 @@ public class MonthlySummaryServiceImpl implements MonthlySummaryService {
     @Override
     public void updateTotalSalesByAdviser(Long id, int year, int month, Double totalSales) {
         Adviser adviser = adviserRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Asesor no encontrado con id: " + id));
+                .orElseThrow(() -> new AdviserNotFoundException("Asesor no encontrado con id: " + id));
 
         MonthlySummary summary = monthlySummaryRepository
                 .findByAdviserIdAndYearAndMonth(id, year, month)
@@ -48,7 +49,7 @@ public class MonthlySummaryServiceImpl implements MonthlySummaryService {
     @Override
     public void syncGoal(Long adviserId, int year, int month, Double goalValue) {
         Adviser adviser = adviserRepository.findById(adviserId)
-                .orElseThrow(() -> new RuntimeException("Asesor no encontrado con id: " + adviserId));
+                .orElseThrow(() -> new AdviserNotFoundException("Asesor no encontrado con id: " + adviserId));
 
         MonthlySummary summary = monthlySummaryRepository
                 .findByAdviserIdAndYearAndMonth(adviserId, year, month)

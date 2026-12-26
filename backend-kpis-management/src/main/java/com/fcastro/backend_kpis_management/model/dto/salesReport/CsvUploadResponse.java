@@ -10,4 +10,6 @@ import java.util.List;
 public class CsvUploadResponse {
     private int processedCount;
     private List<String> unmatchedVendors;
+    /** Asesores inactivos que vendieron en el CSV: sus ventas se procesan igual. */
+    private List<String> inactiveAdvisers;
 }

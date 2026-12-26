@@ -17,8 +17,8 @@ export function useAdviserUI() {
             await advisersStore.fetchAdvisers(useReportingDateStore.getState().cutoffDate, true);
             actionModalStore.closeSumModal();
             notificationService.showSuccess('Suma aplicada exitosamente');
-        } catch {
-            notificationService.showError('Error al aplicar la suma');
+        } catch (e) {
+            notificationService.showError((e as Error).message || 'Error al aplicar la suma');
         }
     }, [advisersStore, actionModalStore]);
 

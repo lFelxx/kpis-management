@@ -11,11 +11,12 @@ import {
   Tooltip,
   Legend,
   Filler,
+  type TooltipItem,
 } from 'chart.js';
 import { formatCurrency } from '../../../lib/format';
 import { MonthlySummary } from '../../../../core/domain/Adviser/Adviser';
 import { motion } from 'framer-motion';
-import { Zap, TrendingUp, DollarSign } from 'lucide-react';
+import { LuZap, LuTrendingUp, LuDollarSign } from 'react-icons/lu';
 
 ChartJS.register(
   CategoryScale,
@@ -36,7 +37,6 @@ interface EarningsGrowthChartProps {
   monthlyCommissions: number[];
   currentAdviser: {
     id: string | number;
-    sales: number;
     goalValue: number;
     currentMonthSales?: number;
   };
@@ -123,9 +123,9 @@ export const EarningsGrowthChart: React.FC<EarningsGrowthChartProps> = ({
         padding: 12,
         displayColors: true,
         callbacks: {
-          label: (context: any) => {
+          label: (context: TooltipItem<"line">) => {
             const label = context.dataset.label;
-            const value = formatCurrency(context.raw);
+            const value = formatCurrency(Number(context.raw));
             return `${label}: ${value}`;
           },
         },
@@ -135,7 +135,7 @@ export const EarningsGrowthChart: React.FC<EarningsGrowthChartProps> = ({
       y: {
         beginAtZero: true,
         ticks: {
-          callback: (value: any) => `$${(value / 1000).toFixed(0)}k`,
+          callback: (value: number | string) => `$${(Number(value) / 1000).toFixed(0)}k`,
           color: css('--t-micro'),
           font: { size: 10 },
         },
@@ -208,7 +208,7 @@ export const EarningsGrowthChart: React.FC<EarningsGrowthChartProps> = ({
               background: EMERALD,
               boxShadow: `0 8px 24px ${EMERALD}40`,
             }}>
-            <DollarSign className="w-8 h-8 text-white" />
+            <LuDollarSign className="w-8 h-8 text-white" />
           </div>
           <div>
             <h3 className="text-[10px] font-black uppercase tracking-[0.3em] mb-1"
@@ -226,7 +226,7 @@ export const EarningsGrowthChart: React.FC<EarningsGrowthChartProps> = ({
 
         <div className="hidden lg:flex flex-col items-end gap-1">
           <div className="flex items-center gap-2" style={{ color: EMERALD }}>
-            <Zap className="w-4 h-4 fill-current" />
+            <LuZap className="w-4 h-4 fill-current" />
             <span className="text-sm font-black uppercase tracking-widest">Rendimiento</span>
           </div>
           <p className="text-xs" style={{ color: 'var(--t-micro)' }}>
@@ -309,7 +309,7 @@ export const EarningsGrowthChart: React.FC<EarningsGrowthChartProps> = ({
               <div className="flex items-center gap-3 mb-2">
                 <div className="p-2 rounded-xl"
                   style={{ background: `${EMERALD}12`, border: `1px solid ${EMERALD}20` }}>
-                  <TrendingUp className="w-4 h-4" style={{ color: EMERALD }} />
+                  <LuTrendingUp className="w-4 h-4" style={{ color: EMERALD }} />
                 </div>
                 <span className="text-[10px] font-black uppercase tracking-widest"
                   style={{ color: 'var(--t-muted)' }}>
@@ -329,7 +329,7 @@ export const EarningsGrowthChart: React.FC<EarningsGrowthChartProps> = ({
               <div className="flex items-center gap-3 mb-2">
                 <div className="p-2 rounded-xl"
                   style={{ background: `${CYAN}12`, border: `1px solid ${CYAN}20` }}>
-                  <Zap className="w-4 h-4" style={{ color: CYAN }} />
+                  <LuZap className="w-4 h-4" style={{ color: CYAN }} />
                 </div>
                 <span className="text-[10px] font-black uppercase tracking-widest"
                   style={{ color: 'var(--t-muted)' }}>

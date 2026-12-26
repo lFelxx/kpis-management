@@ -5,7 +5,7 @@ import { useAdviserModalStore } from '../../../stores/modals/AdviserModalStore';
 import { useAdvisersStore } from '../../../stores/advisers/advisers.store';
 import { notificationService } from '../../../../core/instances/instances';
 import { formatCurrency } from '../../../lib/format';
-import { XMarkIcon } from "@heroicons/react/24/outline";
+import { HiOutlineXMark } from "react-icons/hi2";
 import { TEAM_ROLE_LABELS, TeamRole } from '../../../../core/domain/Adviser/Adviser';
 
 type FormErrors = {
@@ -62,8 +62,7 @@ export const AddEditAdviserModal = () => {
             const month = now.getMonth() + 1;
 
             if (form.id) {
-
-                // actualiza le venta del mes
+                // actualiza la venta del mes
                 await updateMonthlySales(form.id, year, month, Number(tempSales) || 0)
                 // Actualiza la meta (goal)
                 await updateGoal(form.id, year, month, Number(tempGoal) || 0);
@@ -75,7 +74,6 @@ export const AddEditAdviserModal = () => {
             } else {
                 await createAdviser({
                     ...form,
-                    sales: Number(tempSales) || 0,
                     goalValue: Number(tempGoal) || 0,
                     currentMonthSales: Number(tempSales) || 0
                 });
@@ -129,7 +127,7 @@ export const AddEditAdviserModal = () => {
                                         onClick={closeModal}
                                         className="rounded-full p-2 bg-muted hover:bg-muted/80 transition"
                                     >
-                                        <XMarkIcon className="h-6 w-6 text-muted-foreground" />
+                                        <HiOutlineXMark className="h-6 w-6 text-muted-foreground" />
                                     </button>
                                 </div>
 

@@ -1,0 +1,56 @@
+{
+  "adviser_id" : 13,
+  "adviser_name" : "ASESOR11 TEST",
+  "current_day" : 20,
+  "days_in_month" : 30,
+  "current_sales" : 0.0,
+  "full_month_goal" : 2.4685714285714287E7,
+  "historical_months" : [ {
+    "year" : 2026,
+    "month" : 12,
+    "total_sales" : 7308411.0,
+    "goal" : 4285714.285714285,
+    "daily_sales" : [ {
+      "date" : "2026-12-04",
+      "amount" : 2040142.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-12-03",
+      "amount" : 293949.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-12-02",
+      "amount" : 2091680.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-12-01",
+      "amount" : 2882638.0,
+      "budget_weight" : 0.0
+    } ]
+  } ],
+  "daily_budget" : [ {
+    "date" : "2026-11-25",
+    "amount" : 1542857.142857143,
+    "budget_weight" : 0.02
+  }, {
+    "date" : "2026-11-26",
+    "amount" : 1542857.142857143,
+    "budget_weight" : 0.02
+  }, {
+    "date" : "2026-11-27",
+    "amount" : 6171428.571428572,
+    "budget_weight" : 0.08
+  }, {
+    "date" : "2026-11-28",
+    "amount" : 6942857.142857143,
+    "budget_weight" : 0.09
+  }, {
+    "date" : "2026-11-29",
+    "amount" : 6942857.142857143,
+    "budget_weight" : 0.09
+  }, {
+    "date" : "2026-11-30",
+    "amount" : 1542857.142857143,
+    "budget_weight" : 0.02
+  } ]
+}

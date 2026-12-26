@@ -13,22 +13,22 @@ public interface CommissionService {
     /**
      * % cumplimiento de la tienda: ventas totales / meta acumulada hasta cutoffDate (mismo año/mes).
      */
-    double computeStoreGoalAchievementPercent(int year, int month, LocalDate cutoffDate);
+    double computeStoreGoalAchievementPercent(Long storeId, int year, int month, LocalDate cutoffDate);
 
     /**
      * Tasa efectiva aplicada sobre las ventas del asesor (porcentaje, ej. 1,2 para 1,2%).
-     * Misma regla que la comisión: &lt;80% tienda → 0; 80–100% → hasta 1,2% proporcional; ≥100% → 1,2%.
+     * Misma regla que la comisión: bajo el umbral de la tienda (propio o global) → 0; sobre él, proporcional; ≥100% → porcentaje base de app_config.
      */
-    double computeEffectiveCommissionRatePercent(double storeAchievementPercent);
+    double computeEffectiveCommissionRatePercent(Long storeId, double storeAchievementPercent);
 
     /**
      * Comisión en dinero para un monto de ventas del asesor y el % de cumplimiento de la tienda.
-     * Reglas: &lt;80% tienda → 0; 80–100% → 1,2% proporcional al % tienda; ≥100% → 1,2% fijo sobre ventas.
+     * Mismas reglas de umbral y porcentaje base que la tasa efectiva.
      */
-    double computeCommission(double adviserSales, double storeAchievementPercent);
+    double computeCommission(Long storeId, double adviserSales, double storeAchievementPercent);
 
     /**
      * Comisión por cada mes del año (índice 0 = enero) para el asesor indicado.
      */
-    List<Double> computeMonthlyCommissionsForAdviser(Adviser adviser, int year);
+    List<Double> computeMonthlyCommissionsForAdviser(Long storeId, Adviser adviser, int year);
 }

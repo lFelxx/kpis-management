@@ -40,4 +40,15 @@ export class AuthApiRepositoryHttp implements AuthRepository {
         const data = await response.json();
         return { ...data, token } as User;
     }
+
+    async changePassword(currentPassword: string, newPassword: string): Promise<void> {
+        const response = await request(`${this.baseUrl}/me/password`, {
+            method: 'PUT',
+            body: JSON.stringify({ currentPassword, newPassword }),
+        }, { requireAuth: true });
+        if (!response.ok) {
+            const errorData = await response.json().catch(() => ({}));
+            throw new Error(errorData.message || 'No se pudo cambiar la contraseña');
+        }
+    }
 }

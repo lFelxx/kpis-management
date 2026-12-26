@@ -4,8 +4,10 @@ import com.fcastro.backend_kpis_management.model.dto.schedule.ShiftTemplateReque
 import com.fcastro.backend_kpis_management.model.dto.schedule.ShiftTemplateResponse;
 import com.fcastro.backend_kpis_management.model.entities.ShiftTemplate;
 import com.fcastro.backend_kpis_management.repositories.ShiftTemplateRepository;
+import com.fcastro.backend_kpis_management.repositories.StoreRepository;
 import com.fcastro.backend_kpis_management.services.ShiftTemplateService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -15,34 +17,44 @@ import java.util.List;
 public class ShiftTemplateServiceImpl implements ShiftTemplateService {
 
     private final ShiftTemplateRepository repository;
+    private final StoreRepository storeRepository;
 
     @Override
-    public List<ShiftTemplateResponse> getAll() {
-        return repository.findByActiveTrueOrderBySortOrderAscIdAsc()
+    public List<ShiftTemplateResponse> getAll(Long storeId) {
+        return repository.findByStoreIdAndActiveTrueOrderBySortOrderAscIdAsc(storeId)
                 .stream().map(this::toResponse).toList();
     }
 
     @Override
-    public ShiftTemplateResponse create(ShiftTemplateRequest req) {
+    public ShiftTemplateResponse create(Long storeId, ShiftTemplateRequest req) {
         ShiftTemplate t = new ShiftTemplate();
+        t.setStore(storeRepository.getReferenceById(storeId));
         applyRequest(t, req);
         return toResponse(repository.save(t));
     }
 
     @Override
-    public ShiftTemplateResponse update(Long id, ShiftTemplateRequest req) {
-        ShiftTemplate t = repository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("ShiftTemplate not found: " + id));
+    public ShiftTemplateResponse update(Long storeId, Long id, ShiftTemplateRequest req) {
+        ShiftTemplate t = requireTemplate(storeId, id);
         applyRequest(t, req);
         return toResponse(repository.save(t));
     }
 
     @Override
-    public void delete(Long id) {
-        ShiftTemplate t = repository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("ShiftTemplate not found: " + id));
+    public void delete(Long storeId, Long id) {
+        ShiftTemplate t = requireTemplate(storeId, id);
         t.setActive(false);
         repository.save(t);
+    }
+
+    @Override
+    public ShiftTemplate requireTemplate(Long storeId, Long id) {
+        ShiftTemplate t = repository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("ShiftTemplate not found: " + id));
+        if (!t.getStore().getId().equals(storeId)) {
+            throw new AccessDeniedException("El turno pertenece a otra tienda");
+        }
+        return t;
     }
 
     private void applyRequest(ShiftTemplate t, ShiftTemplateRequest req) {

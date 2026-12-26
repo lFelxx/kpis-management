@@ -1,6 +1,8 @@
 package com.fcastro.backend_kpis_management.model.dto.user;
 
-import java.util.Set;
+import java.util.List;
+
+import com.fcastro.backend_kpis_management.model.enums.Role;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -14,5 +16,9 @@ public class UserResponse {
     private String username;
     private String email;
     private Boolean active;
-    private Set<String> roles;
+    private Role role;
+    private List<String> permissions;
+    private boolean mustChangePassword;
+    /** Zona de su tienda, o las zonas que coordina; vacía para roles con todas las tiendas. */
+    private List<String> zoneNames;
 }

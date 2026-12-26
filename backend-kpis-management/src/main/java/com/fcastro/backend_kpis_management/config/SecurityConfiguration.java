@@ -48,10 +48,23 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/app/info", "/actuator/health").permitAll()
-                        // Lectura: cualquier usuario autenticado
-                        .requestMatchers(HttpMethod.GET, "/api/**").authenticated()
-                        // Escritura (POST/PUT/DELETE, incluido el registro de usuarios): solo ADMIN o MANAGER
-                        .anyRequest().hasAnyRole("ADMIN", "MANAGER"))
+                        // Perfil propio (ver datos, cambiar contraseña): cualquier usuario autenticado
+                        .requestMatchers("/api/me", "/api/me/**").authenticated()
+                        // Comisión global: antes que la regla genérica de /api/admin/**
+                        .requestMatchers("/api/admin/config/**").hasAuthority("GLOBAL_CONFIG")
+                        // Administración de plataforma (zonas, tiendas, usuarios)
+                        .requestMatchers("/api/admin/**").hasAuthority("STORES_MANAGE")
+                        // Catálogo de tiendas y zonas visibles
+                        .requestMatchers(HttpMethod.GET, "/api/stores", "/api/zones").hasAuthority("STORES_VIEW")
+                        // Export del dashboard central: antes que la regla genérica de lectura
+                        .requestMatchers(HttpMethod.GET, "/api/v1/overview/export").hasAuthority("REPORTS_EXPORT")
+                        // Lectura
+                        .requestMatchers(HttpMethod.GET, "/api/**").hasAuthority("DATA_READ")
+                        // Escritura de horarios: aparte, el coordinador de zona solo los consulta
+                        .requestMatchers("/api/v1/schedule", "/api/v1/schedule/**", "/api/v1/shift-templates", "/api/v1/shift-templates/**",
+                                "/api/v1/generation-rules", "/api/v1/generation-rules/**").hasAuthority("SCHEDULE_WRITE")
+                        // Escritura (POST/PUT/DELETE, incluido el registro de usuarios)
+                        .anyRequest().hasAuthority("DATA_WRITE"))
                 .authenticationProvider(authenticationProvider())
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();
@@ -89,6 +102,8 @@ public class SecurityConfiguration {
                 "https://www.kpis-management.online"));
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));
+        // El frontend lee el nombre del archivo exportado de este header
+        configuration.setExposedHeaders(List.of("Content-Disposition"));
         configuration.setAllowCredentials(true);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();

@@ -1,0 +1,197 @@
+{
+  "cutoff_2026-11-10" : {
+    "year" : 2026,
+    "month" : 11,
+    "cutoffDate" : "2026-11-10",
+    "company" : {
+      "sales" : 4.66503661E8,
+      "goalToDate" : 1.62E8,
+      "achievementPct" : 287.97,
+      "projectedSales" : 5.1597E8,
+      "monthGoal" : 4.914E8,
+      "projectedAchievementPct" : 105.0,
+      "confidence" : "high",
+      "storesWithoutProjection" : 0
+    },
+    "zones" : [ {
+      "zoneId" : 1,
+      "zoneName" : "Central",
+      "totals" : {
+        "sales" : 4.66503661E8,
+        "goalToDate" : 1.62E8,
+        "achievementPct" : 287.97,
+        "projectedSales" : 5.1597E8,
+        "monthGoal" : 4.914E8,
+        "projectedAchievementPct" : 105.0,
+        "confidence" : "high",
+        "storesWithoutProjection" : 0
+      },
+      "bestStore" : {
+        "storeId" : 1,
+        "storeName" : "La Estación",
+        "achievementPct" : 287.97
+      },
+      "bestAdviser" : {
+        "adviserId" : 3,
+        "adviserName" : "ASESOR03",
+        "storeId" : 1,
+        "storeName" : "La Estación",
+        "totalSales" : 1.13547899E8,
+        "goalAchievement" : 252.32866444444446
+      },
+      "topProduct" : {
+        "sku" : "027154 02",
+        "qty" : 22
+      }
+    } ],
+    "storeRanking" : [ {
+      "storeId" : 1,
+      "storeName" : "La Estación",
+      "zoneId" : 1,
+      "zoneName" : "Central",
+      "totals" : {
+        "sales" : 4.66503661E8,
+        "goalToDate" : 1.62E8,
+        "achievementPct" : 287.97,
+        "projectedSales" : 5.1597E8,
+        "monthGoal" : 4.914E8,
+        "projectedAchievementPct" : 105.0,
+        "confidence" : "high",
+        "storesWithoutProjection" : 0
+      },
+      "riskLevel" : "low",
+      "commissionThresholdPct" : 80.0
+    } ],
+    "atRiskStores" : [ ]
+  },
+  "cutoff_2026-11-20" : {
+    "year" : 2026,
+    "month" : 11,
+    "cutoffDate" : "2026-11-20",
+    "company" : {
+      "sales" : 4.66503661E8,
+      "goalToDate" : 3.024E8,
+      "achievementPct" : 154.27,
+      "projectedSales" : 5.1597E8,
+      "monthGoal" : 4.914E8,
+      "projectedAchievementPct" : 105.0,
+      "confidence" : "high",
+      "storesWithoutProjection" : 0
+    },
+    "zones" : [ {
+      "zoneId" : 1,
+      "zoneName" : "Central",
+      "totals" : {
+        "sales" : 4.66503661E8,
+        "goalToDate" : 3.024E8,
+        "achievementPct" : 154.27,
+        "projectedSales" : 5.1597E8,
+        "monthGoal" : 4.914E8,
+        "projectedAchievementPct" : 105.0,
+        "confidence" : "high",
+        "storesWithoutProjection" : 0
+      },
+      "bestStore" : {
+        "storeId" : 1,
+        "storeName" : "La Estación",
+        "achievementPct" : 154.27
+      },
+      "bestAdviser" : {
+        "adviserId" : 10,
+        "adviserName" : "ASESOR08",
+        "storeId" : 1,
+        "storeName" : "La Estación",
+        "totalSales" : 5.3495084E7,
+        "goalAchievement" : 212.28207936507934
+      },
+      "topProduct" : {
+        "sku" : "027154 02",
+        "qty" : 22
+      }
+    } ],
+    "storeRanking" : [ {
+      "storeId" : 1,
+      "storeName" : "La Estación",
+      "zoneId" : 1,
+      "zoneName" : "Central",
+      "totals" : {
+        "sales" : 4.66503661E8,
+        "goalToDate" : 3.024E8,
+        "achievementPct" : 154.27,
+        "projectedSales" : 5.1597E8,
+        "monthGoal" : 4.914E8,
+        "projectedAchievementPct" : 105.0,
+        "confidence" : "high",
+        "storesWithoutProjection" : 0
+      },
+      "riskLevel" : "low",
+      "commissionThresholdPct" : 80.0
+    } ],
+    "atRiskStores" : [ ]
+  },
+  "cutoff_2026-11-30" : {
+    "year" : 2026,
+    "month" : 11,
+    "cutoffDate" : "2026-11-30",
+    "company" : {
+      "sales" : 4.66503661E8,
+      "goalToDate" : 5.4E8,
+      "achievementPct" : 86.39,
+      "projectedSales" : 5.1597E8,
+      "monthGoal" : 4.914E8,
+      "projectedAchievementPct" : 105.0,
+      "confidence" : "high",
+      "storesWithoutProjection" : 0
+    },
+    "zones" : [ {
+      "zoneId" : 1,
+      "zoneName" : "Central",
+      "totals" : {
+        "sales" : 4.66503661E8,
+        "goalToDate" : 5.4E8,
+        "achievementPct" : 86.39,
+        "projectedSales" : 5.1597E8,
+        "monthGoal" : 4.914E8,
+        "projectedAchievementPct" : 105.0,
+        "confidence" : "high",
+        "storesWithoutProjection" : 0
+      },
+      "bestStore" : {
+        "storeId" : 1,
+        "storeName" : "La Estación",
+        "achievementPct" : 86.39
+      },
+      "bestAdviser" : {
+        "adviserId" : 3,
+        "adviserName" : "ASESOR03",
+        "storeId" : 1,
+        "storeName" : "La Estación",
+        "totalSales" : 1.13547899E8,
+        "goalAchievement" : 106.71221913431073
+      },
+      "topProduct" : {
+        "sku" : "027154 02",
+        "qty" : 22
+      }
+    } ],
+    "storeRanking" : [ {
+      "storeId" : 1,
+      "storeName" : "La Estación",
+      "zoneId" : 1,
+      "zoneName" : "Central",
+      "totals" : {
+        "sales" : 4.66503661E8,
+        "goalToDate" : 5.4E8,
+        "achievementPct" : 86.39,
+        "projectedSales" : 5.1597E8,
+        "monthGoal" : 4.914E8,
+        "projectedAchievementPct" : 105.0,
+        "confidence" : "high",
+        "storesWithoutProjection" : 0
+      },
+      "riskLevel" : "low",
+      "commissionThresholdPct" : 80.0
+    } ],
+    "atRiskStores" : [ ]
+  }
+}

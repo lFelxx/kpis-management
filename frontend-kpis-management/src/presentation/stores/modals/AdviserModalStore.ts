@@ -10,7 +10,7 @@ interface AdviserModalState {
     form: AdviserForm;
     openModal: (adviser?: Adviser) => void;
     closeModal: () => void;
-    updateField: (field: keyof AdviserForm, value: any) => void;
+    updateField: (field: keyof AdviserForm, value: AdviserForm[keyof AdviserForm]) => void;
     resetForm: () => void;
     setForm: (form: AdviserForm) => void;
 }
@@ -19,7 +19,7 @@ interface AdviserModalState {
 interface AdviserModalActions {
     openModal: (adviser?: Adviser) => void;
     closeModal: () => void;
-    updateField: (field: keyof AdviserForm, value: any) => void;
+    updateField: (field: keyof AdviserForm, value: AdviserForm[keyof AdviserForm]) => void;
     resetForm: () => void;
     setForm: (form: AdviserForm) => void;
 }
@@ -32,7 +32,6 @@ const emptyAdviser: AdviserForm = {
     id: '',
     name: '',
     lastName: '',
-    sales: 0,
     goalValue: 0,
     active: true,
     teamRole: 'ADVISER',

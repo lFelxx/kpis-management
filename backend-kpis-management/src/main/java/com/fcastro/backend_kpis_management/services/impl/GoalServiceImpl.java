@@ -10,6 +10,7 @@ import com.fcastro.backend_kpis_management.model.enums.TeamRole;
 import com.fcastro.backend_kpis_management.model.entities.Goal;
 import com.fcastro.backend_kpis_management.repositories.AdviserRepository;
 import com.fcastro.backend_kpis_management.repositories.GoalRepository;
+import com.fcastro.backend_kpis_management.services.AdviserService;
 import com.fcastro.backend_kpis_management.services.GoalService;
 import com.fcastro.backend_kpis_management.services.MonthlySummaryService;
 
@@ -22,12 +23,12 @@ public class GoalServiceImpl implements GoalService {
     private final GoalRepository goalRepository;
     private final AdviserRepository adviserRepository;
     private final MonthlySummaryService monthlySummaryService;
+    private final AdviserService adviserService;
 
     @Override
     @Transactional
-    public void updateGoal(Long adviserId, Double goalValue, int year, int month) {
-        Adviser adviser = adviserRepository.findById(adviserId)
-                .orElseThrow(() -> new RuntimeException("Asesor no encontrado con ID: " + adviserId));
+    public void updateGoal(Long storeId, Long adviserId, Double goalValue, int year, int month) {
+        Adviser adviser = adviserService.requireEditable(storeId, adviserId);
 
         Goal goal = goalRepository.findByAdviserIdAndYearAndMonth(adviserId, year, month)
                 .orElseGet(() -> {
@@ -45,12 +46,12 @@ public class GoalServiceImpl implements GoalService {
 
     @Override
     @Transactional
-    public void updateGoalsForAllActiveAdvisers(Double goalValue, int year, int month) {
+    public void updateGoalsForAllActiveAdvisers(Long storeId, Double goalValue, int year, int month) {
         if (goalValue == null) throw new IllegalArgumentException("El valor de la meta no puede ser null");
 
-        List<Adviser> activeAdvisers = adviserRepository.findAllActiveSellingAdvisers(TeamRole.NON_SELLING);
+        List<Adviser> activeAdvisers = adviserRepository.findActiveSellingByStore(storeId, TeamRole.NON_SELLING);
         for (Adviser adviser : activeAdvisers) {
-            updateGoal(adviser.getId(), goalValue, year, month);
+            updateGoal(storeId, adviser.getId(), goalValue, year, month);
         }
     }
 }

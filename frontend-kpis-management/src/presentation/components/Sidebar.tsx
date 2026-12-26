@@ -1,13 +1,17 @@
 import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { FaChartPie, FaUserTie, FaUsers, FaSignOutAlt, FaMoon, FaSun, FaFileAlt, FaMoneyBillWave, FaFileCsv, FaQuestionCircle, FaBrain, FaCalendarAlt } from 'react-icons/fa';
+import { FaChartPie, FaUserTie, FaUsers, FaSignOutAlt, FaMoon, FaSun, FaFileAlt, FaMoneyBillWave, FaFileCsv, FaQuestionCircle, FaBrain, FaCalendarAlt, FaUserShield, FaGlobeAmericas } from 'react-icons/fa';
 import { useOnboardingStore } from '../stores/ui/onboarding.store';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../hooks/useAuth';
 import { useTheme } from '../hooks/useTheme';
 import { useSidebarStore } from '../stores/ui/sidebar.store';
 import { useIsMobile } from '../hooks/useIsMobile';
+import { useAuthStore } from '../stores/auth/auth.store';
+import { useCanSeeOverview } from '../routes/RequireOverview';
 import { FiChevronRight } from 'react-icons/fi';
+import { canOpenPath, roleLabel } from '../../core/domain/auth/roles';
+import { accessScope } from '../../core/domain/auth/accessScope';
 
 const EMERALD = '#34d399';
 
@@ -15,14 +19,16 @@ const BRAND_R   = 36;
 const BRAND_C   = 2 * Math.PI * BRAND_R;
 const BRAND_ARC = BRAND_C * 0.55;
 
-const menuItems: { label: string; to: string; icon: React.ElementType; description: string; badge?: string; accent?: string }[] = [
+const menuItems: { label: string; to: string; icon: React.ElementType; description: string; badge?: string; accent?: string; permission?: string; anyPermission?: string[]; overview?: boolean }[] = [
   { label: 'Dashboard',    to: '/dashboard',     icon: FaChartPie,     description: 'Panel de control' },
+  { label: 'Mis tiendas',  to: '/overview',      icon: FaGlobeAmericas, description: 'Avance de cada tienda', overview: true },
   { label: 'Asesores',     to: '/advisers',      icon: FaUserTie,      description: 'Listado de asesores' },
   { label: 'Equipo',       to: '/advisory-team', icon: FaUsers,        description: 'Miembros del equipo' },
   { label: 'Reporte',      to: '/report',        icon: FaFileAlt,      description: 'Reporte del mes' },
   { label: 'Presupuesto',  to: '/budget',        icon: FaMoneyBillWave,description: 'Distribución de metas' },
-  { label: 'Ventas CSV',   to: '/sales-report',  icon: FaFileCsv,      description: 'Cargar reporte POS' },
+  { label: 'Ventas CSV',   to: '/sales-report',  icon: FaFileCsv,      description: 'Cargar reporte POS', permission: 'DATA_WRITE' },
   { label: 'Análisis',     to: '/insights',      icon: FaBrain,        description: 'Estadísticas predictivas', badge: '∑' },
+  { label: 'Administración', to: '/admin', icon: FaUserShield, description: 'Zonas, tiendas y usuarios', anyPermission: ['STORES_MANAGE', 'GLOBAL_CONFIG'] },
   { label: 'Horarios',    to: '/schedule',      icon: FaCalendarAlt,  description: 'Horario semanal del equipo' },
 ];
 
@@ -34,7 +40,14 @@ export const Sidebar = () => {
   const { isCollapsed, toggle, isMobileOpen, closeMobile } = useSidebarStore();
   const isMobile = useIsMobile();
 
+  const hasPermission = useAuthStore((s) => s.hasPermission);
+  const canSeeOverview = useCanSeeOverview();
+  const mustChangePassword = user?.mustChangePassword ?? false;
+  // Con contraseña temporal solo existe Mi perfil
+  const visibleItems = mustChangePassword ? [] : menuItems.filter((item) => canOpenPath(user?.role, item.to) && (!item.overview || canSeeOverview) && (!item.permission || hasPermission(item.permission)) && (!item.anyPermission || item.anyPermission.some(hasPermission)));
+
   const userName   = user?.username || 'Usuario';
+  const scope      = accessScope(user);
   const userAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(userName)}&background=10b981&color=fff&bold=true`;
 
   const handleLogout = async () => {
@@ -95,10 +108,13 @@ export const Sidebar = () => {
 
       {/* User card */}
       <div className="shrink-0" style={{ padding: expanded ? '0 16px 8px' : '0 10px 8px' }}>
-        <div
-          className="rounded-2xl p-2.5 flex items-center gap-3 group cursor-default transition-colors duration-300"
+        <NavLink
+          to="/profile"
+          onClick={handleNavClick}
+          aria-label={`Mi perfil: ${userName}, ${roleLabel(user?.role)}${scope ? `, ${scope}` : ''}`}
+          className={({ isActive }) => `rounded-2xl p-2.5 flex items-center gap-3 group transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${isActive ? 'ring-1 ring-emerald-400/60' : ''}`}
           style={{ background: 'var(--s-subtle)', border: '1px solid var(--b-subtle)' }}
-          title={!expanded ? userName : undefined}
+          title={!expanded ? `${userName} · Mi perfil` : 'Mi perfil'}
         >
           <div className="relative shrink-0">
             <motion.div
@@ -124,16 +140,22 @@ export const Sidebar = () => {
               >
                 <span className="text-[9px] font-black uppercase tracking-[0.2em] leading-tight"
                   style={{ color: 'var(--t-muted)' }}>
-                  Admin
+                  {roleLabel(user?.role)}
                 </span>
                 <span className="font-bold text-sm truncate leading-tight mt-0.5"
                   style={{ color: 'var(--t-primary)' }}>
                   {userName}
                 </span>
+                {scope && (
+                  <span className="text-[11px] truncate leading-tight mt-0.5" style={{ color: 'var(--t-muted)' }}
+                    title={user?.zoneNames && user.zoneNames.length > 1 ? user.zoneNames.join(', ') : scope}>
+                    {scope}
+                  </span>
+                )}
               </motion.div>
             )}
           </AnimatePresence>
-        </div>
+        </NavLink>
       </div>
 
       {/* Separador */}
@@ -142,7 +164,7 @@ export const Sidebar = () => {
       {/* Nav */}
       <nav className="flex-1 overflow-y-auto scrollbar-hide py-1"
         style={{ padding: expanded ? '4px 12px' : '4px 8px' }}>
-        {menuItems.map((item) => {
+        {visibleItems.map((item) => {
           const accent = item.accent ?? EMERALD;
           return (
           <NavLink

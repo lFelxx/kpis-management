@@ -14,7 +14,7 @@ import { DaySlotEditor } from './schedule/DaySlotEditor';
 import { WeeklySummaryRow } from './schedule/WeeklySummaryRow';import { ShiftBrushBar, Brush, templateToBrush } from './schedule/ShiftBrushBar';
 import { GenerationRulesConfig } from './schedule/GenerationRulesConfig';
 
-// Nombre fijo por ahora: el formato es el de la tienda La Estación
+// Solo si el backend no manda Content-Disposition
 const EXPORT_FILENAME = 'FORMATO HORARIO SEMANAL LA ESTACION.xlsx';
 
 /** Fecha local en formato YYYY-MM-DD (toISOString usaría UTC y puede adelantar el día). */
@@ -50,10 +50,10 @@ export function SchedulePage() {
   } = useScheduleStore();
 
   const startTour = useTourStore((s) => s.start);
-  const { user } = useAuthStore();
-  const isAdmin = user?.roles?.includes('ROLE_ADMIN') || user?.roles?.includes('ROLE_MANAGER');
+  // El coordinador de zona solo consulta horarios: el backend exige SCHEDULE_WRITE para modificarlos
+  const isAdmin = useAuthStore((s) => s.hasPermission('SCHEDULE_WRITE'));
 
-  const { templates } = useShiftTemplateStore();
+  const { templates, fetchAll: fetchTemplates } = useShiftTemplateStore();
   const brushes: Brush[] = templates.map(templateToBrush);
 
   const exportRef = useRef<HTMLDivElement>(null);
@@ -77,6 +77,9 @@ export function SchedulePage() {
     }
   }, [brushes.length]);
 
+  // Las plantillas dan el color de cada turno: se cargan para todos, también para quien solo consulta
+  useEffect(() => { fetchTemplates(); }, [fetchTemplates]);
+
   useEffect(() => {
     fetchAll().then(() => {
       const currentWeek = findCurrentWeek(useScheduleStore.getState().summaries);
@@ -97,6 +100,7 @@ export function SchedulePage() {
   }
 
   const handleCreate = async (weekStart: string) => {
+    if (!isAdmin) return;
     await create(weekStart);
     const store = useScheduleStore.getState();
     const sorted = [...store.summaries].sort((a, b) => b.weekStart.localeCompare(a.weekStart));
@@ -106,7 +110,7 @@ export function SchedulePage() {
   /** Paint interaction: click on a cell applies the active brush instantly */
   const handleCellClick = async (slot: ScheduleSlot) => {
     const brush = brushes.find(b => b.id === activeBrushId);
-    if (!brush || isPublished) return;
+    if (!isAdmin || !brush || isPublished) return;
 
     if (brush.isRest) {
       await updateSlot(slot.id, { isRestDay: true, startTime: null, endTime: null, notes: slot.notes ?? null, shiftTemplateId: parseInt(brush.id) });
@@ -218,17 +222,19 @@ export function SchedulePage() {
 
           {current && (
             <div className="flex items-center gap-2 shrink-0 flex-wrap justify-end">
-              {!isPublished && (
+              {isAdmin && !isPublished && (
                 <button data-tour="auto-generate" onClick={() => generate(selectedId!)} disabled={saving}
                   className="btn-glass flex items-center gap-1.5 text-sm px-3.5 py-2 cursor-pointer disabled:opacity-50">
                   <FiZap size={13} /> Auto-generar
                 </button>
               )}
-              <button data-tour="rules" onClick={() => setShowRulesModal(true)}
-                className="btn-glass flex items-center gap-1.5 text-sm px-3.5 py-2 cursor-pointer">
-                <FiSettings size={13} /> Reglas
-              </button>
-              {!isPublished && (
+              {isAdmin && (
+                <button data-tour="rules" onClick={() => setShowRulesModal(true)}
+                  className="btn-glass flex items-center gap-1.5 text-sm px-3.5 py-2 cursor-pointer">
+                  <FiSettings size={13} /> Reglas
+                </button>
+              )}
+              {isAdmin && !isPublished && (
                 <button data-tour="clear" onClick={() => setConfirmClear(true)} disabled={saving}
                   className="btn-glass flex items-center gap-1.5 text-sm px-3.5 py-2 cursor-pointer disabled:opacity-50 text-red-400 hover:text-red-500">
                   <FiTrash2 size={13} /> Limpiar
@@ -240,7 +246,7 @@ export function SchedulePage() {
                 <FiDownload size={13} />
                 {exporting ? 'Excel…' : exportingImg ? 'Imagen…' : 'Exportar'}
               </button>
-              {!isPublished && (
+              {isAdmin && !isPublished && (
                 <button data-tour="publish" onClick={() => setConfirm(true)} disabled={saving}
                   className="btn-primary flex items-center gap-1.5 text-sm px-3.5 py-2 cursor-pointer disabled:opacity-50">
                   <FiSend size={13} /> Publicar
@@ -263,13 +269,14 @@ export function SchedulePage() {
             selectedId={selectedId}
             onSelect={setSelectedId}
             onCreateWeek={handleCreate}
+            canWrite={isAdmin}
             loading={loading || saving}
           />
         </div>
       </motion.header>
 
       {/* ── Shift brush bar (collapsible) ── */}
-      <div
+      {isAdmin && <div
         data-tour="shift-bar"
         className="rounded-[18px] overflow-hidden"
         style={{ background: 'var(--s-card)', border: '1px solid var(--b-line)' }}
@@ -355,7 +362,7 @@ export function SchedulePage() {
             </motion.div>
           )}
         </AnimatePresence>
-      </div>
+      </div>}
 
 
       {/* ── Loading skeleton ── */}
@@ -421,12 +428,13 @@ export function SchedulePage() {
             </div>
             <ScheduleGrid
               onReorder={reorderTeam}
+              readOnly={!isAdmin}
               schedule={current}
               weekDates={weekDates}
               brushes={brushes}
               showShiftNames={showShiftNames}
               onCellClick={handleCellClick}
-              onCellDoubleClick={setEditingSlot}
+              onCellDoubleClick={isAdmin ? setEditingSlot : () => {}}
             />
           </div>
 

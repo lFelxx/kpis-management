@@ -24,8 +24,9 @@ export class ToastNotificationService implements NotificationService {
     });
   }
 
-  showInfo(message: string): void {
+  showInfo(message: string, id?: string): void {
     toast.info(message, {
+      toastId: id,
       position: "top-right",
       autoClose: 3000,
       hideProgressBar: false,

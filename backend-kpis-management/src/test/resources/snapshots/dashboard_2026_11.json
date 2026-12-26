@@ -1,0 +1,212 @@
+{
+  "cutoff_2026-11-10" : {
+    "totalSales" : 4.66503661E8,
+    "totalGoal" : 1.62E8,
+    "activeAdvisers" : 7,
+    "goalAchievement" : 287.97,
+    "averageSales" : 6.201097685714286E7,
+    "bestAdviser" : {
+      "adviserId" : 3,
+      "adviserName" : "ASESOR03",
+      "totalSales" : 1.13547899E8,
+      "totalGoal" : 4.5E7,
+      "goalAchievement" : 252.32866444444446,
+      "upt" : 1.7122093023255813
+    },
+    "bestUptAdviser" : {
+      "adviserId" : 12,
+      "adviserName" : "ASESOR10",
+      "totalSales" : 1.6922319E7,
+      "totalGoal" : 0.0,
+      "goalAchievement" : 0.0,
+      "upt" : 2.0625
+    },
+    "worstAdviser" : {
+      "adviserId" : 1,
+      "adviserName" : "ASESOR01",
+      "totalSales" : 8.8014832E7,
+      "totalGoal" : 4.5E7,
+      "goalAchievement" : 195.58851555555557,
+      "upt" : 1.7481481481481482
+    },
+    "storeCurrentPartialWeekSales" : 4.8265597E7,
+    "storePreviousPartialWeekSales" : 4.5830083E7,
+    "storePartialWeekGrowthPercent" : 5.314225592827314,
+    "adviserPartialWeekGrowth" : [ {
+      "adviserId" : 1,
+      "currentPartialWeekSales" : 9856898.0,
+      "previousPartialWeekSales" : 1.2498099E7,
+      "growthPercentage" : -21.132821879551443
+    }, {
+      "adviserId" : 2,
+      "currentPartialWeekSales" : 8548184.0,
+      "previousPartialWeekSales" : 9965746.0,
+      "growthPercentage" : -14.224344068171114
+    }, {
+      "adviserId" : 3,
+      "currentPartialWeekSales" : 9172889.0,
+      "previousPartialWeekSales" : 1.7474955E7,
+      "growthPercentage" : -47.5083684049544
+    }, {
+      "adviserId" : 10,
+      "currentPartialWeekSales" : 8613275.0,
+      "previousPartialWeekSales" : 3824814.0,
+      "growthPercentage" : 125.19461077061524
+    }, {
+      "adviserId" : 11,
+      "currentPartialWeekSales" : 1.2074351E7,
+      "previousPartialWeekSales" : 2066469.0,
+      "growthPercentage" : 484.2986756636562
+    }, {
+      "adviserId" : 12,
+      "currentPartialWeekSales" : 0.0,
+      "previousPartialWeekSales" : 0.0,
+      "growthPercentage" : 0.0
+    }, {
+      "adviserId" : 13,
+      "currentPartialWeekSales" : 0.0,
+      "previousPartialWeekSales" : 0.0,
+      "growthPercentage" : 0.0
+    } ]
+  },
+  "cutoff_2026-11-20" : {
+    "totalSales" : 4.66503661E8,
+    "totalGoal" : 3.024E8,
+    "activeAdvisers" : 7,
+    "goalAchievement" : 154.27,
+    "averageSales" : 6.201097685714286E7,
+    "bestAdviser" : {
+      "adviserId" : 10,
+      "adviserName" : "ASESOR08",
+      "totalSales" : 5.3495084E7,
+      "totalGoal" : 2.52E7,
+      "goalAchievement" : 212.28207936507934,
+      "upt" : 1.9047619047619047
+    },
+    "bestUptAdviser" : {
+      "adviserId" : 12,
+      "adviserName" : "ASESOR10",
+      "totalSales" : 1.6922319E7,
+      "totalGoal" : 0.0,
+      "goalAchievement" : 0.0,
+      "upt" : 2.0625
+    },
+    "worstAdviser" : {
+      "adviserId" : 1,
+      "adviserName" : "ASESOR01",
+      "totalSales" : 8.8014832E7,
+      "totalGoal" : 7.02E7,
+      "goalAchievement" : 125.37725356125355,
+      "upt" : 1.7481481481481482
+    },
+    "storeCurrentPartialWeekSales" : 4.8265597E7,
+    "storePreviousPartialWeekSales" : 4.5830083E7,
+    "storePartialWeekGrowthPercent" : 5.314225592827314,
+    "adviserPartialWeekGrowth" : [ {
+      "adviserId" : 1,
+      "currentPartialWeekSales" : 9856898.0,
+      "previousPartialWeekSales" : 1.2498099E7,
+      "growthPercentage" : -21.132821879551443
+    }, {
+      "adviserId" : 2,
+      "currentPartialWeekSales" : 8548184.0,
+      "previousPartialWeekSales" : 9965746.0,
+      "growthPercentage" : -14.224344068171114
+    }, {
+      "adviserId" : 3,
+      "currentPartialWeekSales" : 9172889.0,
+      "previousPartialWeekSales" : 1.7474955E7,
+      "growthPercentage" : -47.5083684049544
+    }, {
+      "adviserId" : 10,
+      "currentPartialWeekSales" : 8613275.0,
+      "previousPartialWeekSales" : 3824814.0,
+      "growthPercentage" : 125.19461077061524
+    }, {
+      "adviserId" : 11,
+      "currentPartialWeekSales" : 1.2074351E7,
+      "previousPartialWeekSales" : 2066469.0,
+      "growthPercentage" : 484.2986756636562
+    }, {
+      "adviserId" : 12,
+      "currentPartialWeekSales" : 0.0,
+      "previousPartialWeekSales" : 0.0,
+      "growthPercentage" : 0.0
+    }, {
+      "adviserId" : 13,
+      "currentPartialWeekSales" : 0.0,
+      "previousPartialWeekSales" : 0.0,
+      "growthPercentage" : 0.0
+    } ]
+  },
+  "cutoff_2026-11-30" : {
+    "totalSales" : 4.66503661E8,
+    "totalGoal" : 5.4E8,
+    "activeAdvisers" : 7,
+    "goalAchievement" : 86.39,
+    "averageSales" : 6.201097685714286E7,
+    "bestAdviser" : {
+      "adviserId" : 3,
+      "adviserName" : "ASESOR03",
+      "totalSales" : 1.13547899E8,
+      "totalGoal" : 1.0640571428571428E8,
+      "goalAchievement" : 106.71221913431073,
+      "upt" : 1.7122093023255813
+    },
+    "bestUptAdviser" : {
+      "adviserId" : 12,
+      "adviserName" : "ASESOR10",
+      "totalSales" : 1.6922319E7,
+      "totalGoal" : 2.4685714285714287E7,
+      "goalAchievement" : 68.55106076388888,
+      "upt" : 2.0625
+    },
+    "worstAdviser" : {
+      "adviserId" : 12,
+      "adviserName" : "ASESOR10",
+      "totalSales" : 1.6922319E7,
+      "totalGoal" : 2.4685714285714287E7,
+      "goalAchievement" : 68.55106076388888,
+      "upt" : 2.0625
+    },
+    "storeCurrentPartialWeekSales" : 4.8265597E7,
+    "storePreviousPartialWeekSales" : 4.5830083E7,
+    "storePartialWeekGrowthPercent" : 5.314225592827314,
+    "adviserPartialWeekGrowth" : [ {
+      "adviserId" : 1,
+      "currentPartialWeekSales" : 9856898.0,
+      "previousPartialWeekSales" : 1.2498099E7,
+      "growthPercentage" : -21.132821879551443
+    }, {
+      "adviserId" : 2,
+      "currentPartialWeekSales" : 8548184.0,
+      "previousPartialWeekSales" : 9965746.0,
+      "growthPercentage" : -14.224344068171114
+    }, {
+      "adviserId" : 3,
+      "currentPartialWeekSales" : 9172889.0,
+      "previousPartialWeekSales" : 1.7474955E7,
+      "growthPercentage" : -47.5083684049544
+    }, {
+      "adviserId" : 10,
+      "currentPartialWeekSales" : 8613275.0,
+      "previousPartialWeekSales" : 3824814.0,
+      "growthPercentage" : 125.19461077061524
+    }, {
+      "adviserId" : 11,
+      "currentPartialWeekSales" : 1.2074351E7,
+      "previousPartialWeekSales" : 2066469.0,
+      "growthPercentage" : 484.2986756636562
+    }, {
+      "adviserId" : 12,
+      "currentPartialWeekSales" : 0.0,
+      "previousPartialWeekSales" : 0.0,
+      "growthPercentage" : 0.0
+    }, {
+      "adviserId" : 13,
+      "currentPartialWeekSales" : 0.0,
+      "previousPartialWeekSales" : 0.0,
+      "growthPercentage" : 0.0
+    } ]
+  }
+}

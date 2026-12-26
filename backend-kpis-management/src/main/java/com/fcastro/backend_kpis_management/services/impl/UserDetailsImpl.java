@@ -10,8 +10,9 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fcastro.backend_kpis_management.model.entities.Role;
 import com.fcastro.backend_kpis_management.model.entities.User;
+import com.fcastro.backend_kpis_management.model.enums.Role;
+import com.fcastro.backend_kpis_management.security.RolePermissions;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -30,11 +31,13 @@ public class UserDetailsImpl implements UserDetails {
     private String password;
 
     private Boolean active;
+    private Role role;
+    /** Los permisos del rol (§6.2): Spring Security nunca mira el rol. */
     private Collection<? extends GrantedAuthority> authorities;
+    private boolean mustChangePassword;
 
     public static UserDetailsImpl build(User user){
-        List<GrantedAuthority> authorities = user.getRoles().stream()
-            .map(Role::getName)
+        List<GrantedAuthority> authorities = RolePermissions.of(user.getRole()).stream()
             .map(Enum::name)
             .map(SimpleGrantedAuthority::new)
             .collect(Collectors.toList());
@@ -45,7 +48,9 @@ public class UserDetailsImpl implements UserDetails {
             user.getEmail(),
             user.getPassword(),
             user.getActive(),
-            authorities
+            user.getRole(),
+            authorities,
+            Boolean.TRUE.equals(user.getMustChangePassword())
         );
     }
 

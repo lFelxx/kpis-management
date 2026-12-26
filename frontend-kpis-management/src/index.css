@@ -4,61 +4,64 @@
 
 /* Custom Theme Variables */
 :root {
-  --background: oklch(0.965 0.012 155);
-  --foreground: oklch(0.14 0.025 155);
+  /* Modo claro: una sola familia (salvia fría, matiz 165) para superficies, texto y bordes.
+     Los tokens de Tailwind (card, muted, border...) apuntan al mismo sistema que --s/--t/--b. */
+  --background: oklch(0.972 0.008 165);
+  --foreground: oklch(0.22 0.02 200);
 
   /* ─── Surface system ─────────────────────────── */
-  --s-page:        oklch(0.965 0.012 155);
-  --s-sidebar:     oklch(0.990 0.014 155);
-  --s-card:        oklch(1 0 0);
-  --s-card-raised: oklch(0.978 0.010 155);
-  --s-subtle:      oklch(0.958 0.018 155);
+  --s-page:        oklch(0.972 0.008 165);
+  --s-sidebar:     oklch(0.992 0.004 165);
+  --s-card:        oklch(0.995 0.003 165);
+  --s-card-raised: oklch(0.982 0.006 165);
+  --s-subtle:      oklch(0.955 0.012 165);
 
   /* ─── Text system ────────────────────────────── */
-  --t-primary:   oklch(0.13 0.022 155);
-  --t-secondary: oklch(0.33 0.018 155);
-  --t-muted:     oklch(0.50 0.013 155);
-  --t-micro:     oklch(0.63 0.009 155);
+  --t-primary:   oklch(0.22 0.02 200);
+  --t-secondary: oklch(0.40 0.018 200);
+  --t-muted:     oklch(0.54 0.014 200);
+  --t-micro:     oklch(0.64 0.010 200);
 
   /* ─── Border system ──────────────────────────── */
-  --b-line:   oklch(0.875 0.022 155);
-  --b-subtle: oklch(0.915 0.014 155);
-  --b-strong: oklch(0.825 0.030 155);
-  --sep:      oklch(0.910 0.016 155);
+  --b-line:   oklch(0.900 0.012 165);
+  --b-subtle: oklch(0.930 0.009 165);
+  --b-strong: oklch(0.855 0.016 165);
+  --sep:      oklch(0.925 0.010 165);
 
   /* ─── Ghost / watermark ─────────────────────── */
-  --ghost: oklch(0.13 0.022 155);
-  --card: oklch(0.9940 0 0);
-  --card-foreground: oklch(0 0 0);
-  --popover: oklch(0.9911 0 0);
-  --popover-foreground: oklch(0 0 0);
-  --primary: oklch(0.648 0.15 160);
+  --ghost: oklch(0.22 0.02 200);
+  --card: var(--s-card);
+  --card-foreground: var(--t-primary);
+  --popover: var(--s-card);
+  --popover-foreground: var(--t-primary);
+  --primary: oklch(0.60 0.13 163);
   /* Emerald Base */
   --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.9540 0.0063 255.4755);
-  --secondary-foreground: oklch(0.1344 0 0);
-  --muted: oklch(0.9702 0 0);
-  --muted-foreground: oklch(0.4386 0 0);
-  --accent: oklch(0.9393 0.0288 266.3680);
-  --accent-foreground: oklch(0.5445 0.1903 259.4848);
-  --destructive: oklch(0.6290 0.1902 23.0704);
-  --destructive-foreground: oklch(1.0000 0 0);
-  --border: oklch(0.9300 0.0094 286.2156);
-  --input: oklch(0.9401 0 0);
-  --ring: oklch(0 0 0);
-  --chart-1: oklch(0.7459 0.1483 156.4499);
-  --chart-2: oklch(0.5393 0.2713 286.7462);
-  --chart-3: oklch(0.7336 0.1758 50.5517);
-  --chart-4: oklch(0.5828 0.1809 259.7276);
-  --chart-5: oklch(0.5590 0 0);
-  --sidebar: oklch(0.9777 0.0051 247.8763);
-  --sidebar-foreground: oklch(0 0 0);
-  --sidebar-primary: oklch(0 0 0);
-  --sidebar-primary-foreground: oklch(1.0000 0 0);
-  --sidebar-accent: oklch(0.9401 0 0);
-  --sidebar-accent-foreground: oklch(0 0 0);
-  --sidebar-border: oklch(0.9401 0 0);
-  --sidebar-ring: oklch(0 0 0);
+  --secondary: var(--s-subtle);
+  --secondary-foreground: var(--t-primary);
+  --muted: var(--s-subtle);
+  --muted-foreground: var(--t-muted);
+  --accent: oklch(0.95 0.03 170);
+  --accent-foreground: oklch(0.45 0.11 168);
+  --destructive: oklch(0.60 0.18 25);
+  --destructive-foreground: oklch(1 0 0);
+  --border: var(--b-line);
+  --input: var(--b-line);
+  --ring: oklch(0.60 0.13 163);
+  /* Serie de gráficas en la misma temperatura: esmeralda, cian, ámbar, azul cielo, pizarra */
+  --chart-1: oklch(0.64 0.14 160);
+  --chart-2: oklch(0.62 0.11 210);
+  --chart-3: oklch(0.72 0.14 70);
+  --chart-4: oklch(0.58 0.12 245);
+  --chart-5: oklch(0.58 0.02 220);
+  --sidebar: var(--s-sidebar);
+  --sidebar-foreground: var(--t-primary);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: var(--s-subtle);
+  --sidebar-accent-foreground: var(--t-primary);
+  --sidebar-border: var(--b-line);
+  --sidebar-ring: var(--ring);
   --font-sans: system-ui, Avenir, Helvetica, Arial, sans-serif;
   --font-serif: Georgia, serif;
   --font-mono: Menlo, Monaco, Consolas, monospace;
@@ -68,15 +71,15 @@
   --shadow-blur: 3px;
   --shadow-spread: 0px;
   --shadow-opacity: 0.16;
-  --shadow-color: hsl(0 0% 0%);
-  --shadow-2xs: 0px 2px 3px 0px hsl(0 0% 0% / 0.08);
-  --shadow-xs: 0px 2px 3px 0px hsl(0 0% 0% / 0.08);
-  --shadow-sm: 0px 2px 3px 0px hsl(0 0% 0% / 0.16), 0px 1px 2px -1px hsl(0 0% 0% / 0.16);
-  --shadow: 0px 2px 3px 0px hsl(0 0% 0% / 0.16), 0px 1px 2px -1px hsl(0 0% 0% / 0.16);
-  --shadow-md: 0px 2px 3px 0px hsl(0 0% 0% / 0.16), 0px 2px 4px -1px hsl(0 0% 0% / 0.16);
-  --shadow-lg: 0px 2px 3px 0px hsl(0 0% 0% / 0.16), 0px 4px 6px -1px hsl(0 0% 0% / 0.16);
-  --shadow-xl: 0px 2px 3px 0px hsl(0 0% 0% / 0.16), 0px 8px 10px -1px hsl(0 0% 0% / 0.16);
-  --shadow-2xl: 0px 2px 3px 0px hsl(0 0% 0% / 0.40);
+  --shadow-color: hsl(190 30% 20%);
+  --shadow-2xs: 0px 1px 2px 0px hsl(190 30% 20% / 0.04);
+  --shadow-xs: 0px 1px 2px 0px hsl(190 30% 20% / 0.05);
+  --shadow-sm: 0px 1px 2px 0px hsl(190 30% 20% / 0.06), 0px 1px 3px -1px hsl(190 30% 20% / 0.06);
+  --shadow: 0px 1px 3px 0px hsl(190 30% 20% / 0.06), 0px 2px 6px -2px hsl(190 30% 20% / 0.06);
+  --shadow-md: 0px 2px 4px 0px hsl(190 30% 20% / 0.05), 0px 6px 14px -4px hsl(190 30% 20% / 0.08);
+  --shadow-lg: 0px 2px 6px 0px hsl(190 30% 20% / 0.05), 0px 12px 24px -8px hsl(190 30% 20% / 0.10);
+  --shadow-xl: 0px 4px 8px 0px hsl(190 30% 20% / 0.05), 0px 20px 32px -12px hsl(190 30% 20% / 0.12);
+  --shadow-2xl: 0px 24px 48px -12px hsl(190 30% 20% / 0.18);
   --tracking-normal: -0.025em;
   --spacing: 0.27rem;
 }
@@ -191,7 +194,7 @@
   }
 
   .btn-glass {
-    @apply bg-white/10 dark:bg-black/20 backdrop-blur-md border border-white/10 dark:border-white/5 hover:bg-white/20 dark:hover:bg-black/40 text-foreground font-bold px-6 py-2.5 rounded-xl transition-all duration-300;
+    @apply bg-white/70 dark:bg-black/20 backdrop-blur-md border border-[var(--b-line)] dark:border-white/5 hover:bg-white dark:hover:bg-black/40 text-foreground font-bold px-6 py-2.5 rounded-xl transition-all duration-300;
   }
 }
 

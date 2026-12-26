@@ -13,7 +13,6 @@ public class AdviserResponse {
     private String lastName;
     private Boolean active;
     private TeamRole teamRole;
-    private Double sales;
     private Double goalValue;
     private Double currentMonthSales;
     /** Meta acumulada hasta la fecha de corte (puede ser menor si tuvo ausencias). */

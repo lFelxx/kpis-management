@@ -16,7 +16,7 @@ const ORB_C   = 2 * Math.PI * ORB_R;
 const ORB_ARC = ORB_C * 0.58;
 
 const FeaturedAdviserCard: React.FC<FeaturedAdviserCardProps> = ({ adviser, type }) => {
-  if (!adviser && type === 'worst') return null;
+  if (!adviser) return <EmptyFeaturedCard type={type} />;
 
   const achievement = adviser?.goalValue && adviser.goalValue > 0 && adviser.currentMonthSales !== undefined
     ? (adviser.currentMonthSales / adviser.goalValue) * 100
@@ -281,7 +281,7 @@ const FeaturedAdviserCard: React.FC<FeaturedAdviserCardProps> = ({ adviser, type
         <div className="flex items-center gap-5 mb-5">
           <div className="relative shrink-0" style={{ width: 92, height: 92 }}>
             <svg width="92" height="92" viewBox="0 0 92 92" fill="none">
-              <circle cx="46" cy="46" r={DIAL_R} stroke="rgba(255,255,255,0.06)" strokeWidth="6" fill="none" />
+              <circle cx="46" cy="46" r={DIAL_R} stroke="var(--b-line)" strokeWidth="6" fill="none" />
               <motion.circle
                 cx="46" cy="46" r={DIAL_R}
                 stroke={ORANGE} strokeWidth="6" fill="none" strokeLinecap="round"
@@ -367,5 +367,25 @@ const FeaturedAdviserCard: React.FC<FeaturedAdviserCardProps> = ({ adviser, type
     </motion.div>
   );
 };
+
+/** Mismo marco que la tarjeta con datos, para que la pantalla no se descuadre en un mes sin ventas. */
+function EmptyFeaturedCard({ type }: { type: 'best' | 'worst' }) {
+  const color = type === 'best' ? EMERALD : ORANGE;
+  const Icon = type === 'best' ? FiTrendingUp : FiNavigation;
+  return (
+    <div className="relative overflow-hidden rounded-[1.4rem] h-full min-h-[22rem] flex flex-col items-center justify-center gap-3 p-7 text-center"
+      style={{ background: 'var(--s-card)', border: `1.5px dashed ${color}30` }}>
+      <div className="w-11 h-11 rounded-2xl flex items-center justify-center" style={{ background: `${color}12`, border: `1px solid ${color}25` }}>
+        <Icon size={18} style={{ color }} aria-hidden="true" />
+      </div>
+      <p className="text-[9px] font-black uppercase tracking-[0.22em]" style={{ color: 'var(--t-muted)' }}>
+        {type === 'best' ? 'Mejor asesor' : 'Plan hermano'}
+      </p>
+      <p className="text-sm font-bold max-w-[16rem]" style={{ color: 'var(--t-secondary)' }}>
+        {type === 'best' ? 'Aún no hay ventas este mes' : 'Aparecerá cuando haya ventas para comparar'}
+      </p>
+    </div>
+  );
+}
 
 export default FeaturedAdviserCard;

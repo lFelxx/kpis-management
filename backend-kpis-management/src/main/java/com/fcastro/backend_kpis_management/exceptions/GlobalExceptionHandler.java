@@ -1,5 +1,6 @@
 package com.fcastro.backend_kpis_management.exceptions;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -67,10 +68,23 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.UNAUTHORIZED, "Usuario o contraseña incorrectos");
     }
 
+    /** Tienda no visible: 403 con mensaje fijo, distinto del 403 por permisos. */
+    @ExceptionHandler(StoreAccessDeniedException.class)
+    public ResponseEntity<ErrorResponse> handleStoreAccessDenied(StoreAccessDeniedException ex) {
+        return build(HttpStatus.FORBIDDEN, StoreAccessDeniedException.MESSAGE);
+    }
+
     /** @PreAuthorize rechazado: sin esto caería en el handler genérico como 500. */
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ErrorResponse> handleAccessDenied(AccessDeniedException ex) {
         return build(HttpStatus.FORBIDDEN, "No tienes permisos para esta acción");
+    }
+
+    /** Único violado por una carrera entre la comprobación previa y el insert: 409 sin filtrar el SQL. */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponse> handleConflict(DataIntegrityViolationException ex) {
+        log.warn("Conflicto de integridad: {}", ex.getMostSpecificCause().getMessage());
+        return build(HttpStatus.CONFLICT, "El registro entra en conflicto con uno existente");
     }
 
     @ExceptionHandler(Exception.class)

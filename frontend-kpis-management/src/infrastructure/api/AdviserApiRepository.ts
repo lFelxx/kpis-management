@@ -1,3 +1,4 @@
+import { DailyPulseDay } from '../../core/domain/Metrics/DailyPulse';
 import { Adviser } from '../../core/domain/Adviser/Adviser';
 import { DashboardMetrics } from '../../core/domain/Adviser/DashboardMetrics';
 import { AdviserRepository } from '../../core/interfaces/repositories/AdviserRepository';
@@ -71,7 +72,7 @@ export class AdviserApiRepository implements AdviserRepository {
     }
   }
 
-  async addSale(adviserId: String, amount: number): Promise<void> {
+  async addSale(adviserId: string, amount: number): Promise<void> {
     const now = new Date();
     const saleDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}T${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}Z`;
     const response = await request(
@@ -83,11 +84,12 @@ export class AdviserApiRepository implements AdviserRepository {
       { requireAuth: true }
     );
     if (!response.ok) {
-      throw new Error('Error al agregar la venta');
+      const body = await response.json().catch(() => null);
+      throw new Error(body?.message ?? 'Error al agregar la venta');
     }
   }
 
-  async updateGoal(adviserId: String, year: number, month: number, goal: number): Promise<void> {
+  async updateGoal(adviserId: string, year: number, month: number, goal: number): Promise<void> {
     const response = await request(
       `${this.baseUrl}/goals/${adviserId}`,
       {
@@ -135,6 +137,14 @@ export class AdviserApiRepository implements AdviserRepository {
     );
     if (!response.ok) {
       throw new Error('Error al obtener las métricas');
+    }
+    return response.json();
+  }
+
+  async getDailyPulse(year: number, month: number): Promise<DailyPulseDay[]> {
+    const response = await request(`${this.baseUrl}/metrics/daily-pulse?year=${year}&month=${month}`);
+    if (!response.ok) {
+      throw new Error('Error al obtener la venta diaria');
     }
     return response.json();
   }

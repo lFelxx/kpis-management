@@ -47,4 +47,5 @@ export interface SalesReportPageResponse {
 export interface CsvUploadResult {
   processedCount: number;
   unmatchedVendors: string[];
+  inactiveAdvisers: string[];
 }

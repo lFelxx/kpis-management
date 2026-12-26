@@ -5,4 +5,5 @@ export interface AuthRepository{
     login(credentials: AuthCredentials): Promise<User>
     logout(): Promise<void>;
     getCurrentUser(): Promise<User | null>;
+    changePassword(currentPassword: string, newPassword: string): Promise<void>;
 }

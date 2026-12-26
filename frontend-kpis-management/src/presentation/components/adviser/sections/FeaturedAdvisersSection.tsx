@@ -9,6 +9,8 @@ interface Props {
 }
 
 const FeaturedAdvisersSection: React.FC<Props> = ({ bestAdviser, worstAdviser }) =>{
+    // Sin ventas en el mes no hay mejor ni peor: el "mejor" sería cualquiera con $0
+    const hasSales = (bestAdviser?.currentMonthSales ?? 0) > 0;
     return (
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -16,8 +18,8 @@ const FeaturedAdvisersSection: React.FC<Props> = ({ bestAdviser, worstAdviser })
           transition={{ duration: 0.5 }}
           className="mb-8 grid grid-cols-1 md:grid-cols-2 gap-6"
         >
-          <FeaturedAdviserCard adviser={bestAdviser} type="best" />
-          <FeaturedAdviserCard adviser={worstAdviser} type="worst" />
+          <FeaturedAdviserCard adviser={hasSales ? bestAdviser : null} type="best" />
+          <FeaturedAdviserCard adviser={hasSales ? worstAdviser : null} type="worst" />
         </motion.div>
       );
 };

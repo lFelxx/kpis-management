@@ -7,6 +7,6 @@ import java.util.List;
 import java.util.Optional;
 
 public interface WeeklyTopProductService {
-    void storeCurrentWeekTop(List<CsvRow> rows);
-    Optional<WeeklyTopProduct> getLatestForMonth(int year, int month);
+    void storeCurrentWeekTop(Long storeId, List<CsvRow> rows);
+    Optional<WeeklyTopProduct> getLatestForMonth(Long storeId, int year, int month);
 }

@@ -2,6 +2,8 @@ package com.fcastro.backend_kpis_management.model.entities;
 
 import jakarta.persistence.*;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.ToString;
 
 import java.time.LocalTime;
 
@@ -13,6 +15,13 @@ public class ScheduleConfig {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    /** Una configuración por tienda. */
+    @OneToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "store_id", nullable = false, unique = true)
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private Store store;
 
     @Column(name = "store_open_time", nullable = false)
     private LocalTime storeOpenTime = LocalTime.of(9, 50);

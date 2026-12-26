@@ -1,5 +1,6 @@
 package com.fcastro.backend_kpis_management.services.impl;
 
+import com.fcastro.backend_kpis_management.exceptions.BusinessException;
 import com.fcastro.backend_kpis_management.exceptions.ResourceNotFoundException;
 import com.fcastro.backend_kpis_management.model.dto.budget.BudgetTemplateResponse;
 import com.fcastro.backend_kpis_management.model.dto.budget.DailyDistributionResponse;
@@ -7,22 +8,26 @@ import com.fcastro.backend_kpis_management.model.dto.budget.ParsedBudgetTemplate
 import com.fcastro.backend_kpis_management.model.dto.budget.ParsedDayData;
 import com.fcastro.backend_kpis_management.model.entities.Adviser;
 import com.fcastro.backend_kpis_management.model.entities.AdviserDailyExclusion;
-import com.fcastro.backend_kpis_management.model.enums.TeamRole;
 import com.fcastro.backend_kpis_management.model.entities.BudgetTemplate;
 import com.fcastro.backend_kpis_management.model.entities.DailyBudgetDistribution;
+import com.fcastro.backend_kpis_management.model.enums.AdviserStatus;
+import com.fcastro.backend_kpis_management.model.enums.TeamRole;
 import com.fcastro.backend_kpis_management.repositories.AdviserDailyExclusionRepository;
 import com.fcastro.backend_kpis_management.repositories.AdviserRepository;
 import com.fcastro.backend_kpis_management.repositories.BudgetTemplateRepository;
 import com.fcastro.backend_kpis_management.repositories.DailyBudgetDistributionRepository;
+import com.fcastro.backend_kpis_management.repositories.StoreRepository;
 import com.fcastro.backend_kpis_management.services.BudgetTemplateService;
-import com.fcastro.backend_kpis_management.services.GoalService;
+import com.fcastro.backend_kpis_management.services.MonthlySummaryService;
 import com.fcastro.backend_kpis_management.util.BudgetExcelParser;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.InputStream;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Comparator;
@@ -42,29 +47,31 @@ public class BudgetTemplateServiceImpl implements BudgetTemplateService {
     private final AdviserDailyExclusionRepository exclusionRepository;
     private final AdviserRepository adviserRepository;
     private final BudgetExcelParser excelParser;
-    private final GoalService goalService;
+    private final MonthlySummaryService monthlySummaryService;
+    private final StoreRepository storeRepository;
+    private final Clock clock;
 
     @Override
     @Transactional
-    public BudgetTemplateResponse upload(InputStream excelFile, int year, int month) {
+    public BudgetTemplateResponse upload(Long storeId, InputStream excelFile, int year, int month) {
         ParsedBudgetTemplate parsed = excelParser.parse(excelFile, year, month);
-        BudgetTemplate template = findOrCreateTemplate(year, month, parsed.totalBudget());
+        BudgetTemplate template = findOrCreateTemplate(storeId, year, month, parsed.totalBudget());
         replaceDistributions(template, parsed);
         BudgetTemplate saved = budgetTemplateRepository.save(template);
-        distributeGoalsToAdvisers(saved, year, month);
-        return toResponse(saved);
+        syncSummaryGoals(storeId, saved, year, month);
+        return toResponse(storeId, saved);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public BudgetTemplateResponse getByYearAndMonth(int year, int month) {
-        return toResponse(findTemplateOrThrow(year, month));
+    public BudgetTemplateResponse getByYearAndMonth(Long storeId, int year, int month) {
+        return toResponse(storeId, findTemplateOrThrow(storeId, year, month));
     }
 
     @Override
     @Transactional
-    public BudgetTemplateResponse updateAdviserCount(int year, int month, LocalDate date, int adviserCount) {
-        BudgetTemplate template = findTemplateOrThrow(year, month);
+    public BudgetTemplateResponse updateAdviserCount(Long storeId, int year, int month, LocalDate date, int adviserCount) {
+        BudgetTemplate template = findTemplateOrThrow(storeId, year, month);
 
         DailyBudgetDistribution day = dailyDistributionRepository
                 .findByBudgetTemplateIdAndDate(template.getId(), date)
@@ -75,14 +82,14 @@ public class BudgetTemplateServiceImpl implements BudgetTemplateService {
         day.setManualOverride(true);
         dailyDistributionRepository.save(day);
 
-        distributeGoalsToAdvisers(template, year, month);
-        return toResponse(template);
+        syncSummaryGoals(storeId, template, year, month);
+        return toResponse(storeId, template);
     }
 
     @Override
     @Transactional
-    public void resetManualOverride(int year, int month, LocalDate date) {
-        BudgetTemplate template = findTemplateOrThrow(year, month);
+    public void resetManualOverride(Long storeId, int year, int month, LocalDate date) {
+        BudgetTemplate template = findTemplateOrThrow(storeId, year, month);
 
         DailyBudgetDistribution day = dailyDistributionRepository
                 .findByBudgetTemplateIdAndDate(template.getId(), date)
@@ -91,16 +98,20 @@ public class BudgetTemplateServiceImpl implements BudgetTemplateService {
         day.setManualOverride(false);
         dailyDistributionRepository.save(day);
 
-        distributeGoalsToAdvisers(template, year, month);
+        syncSummaryGoals(storeId, template, year, month);
     }
 
     @Override
     @Transactional
-    public BudgetTemplateResponse toggleAdviserExclusion(int year, int month, LocalDate date, Long adviserId) {
-        BudgetTemplate template = findTemplateOrThrow(year, month);
+    public BudgetTemplateResponse toggleAdviserExclusion(Long storeId, int year, int month, LocalDate date, Long adviserId) {
+        BudgetTemplate template = findTemplateOrThrow(storeId, year, month);
 
         Adviser adviser = adviserRepository.findById(adviserId)
                 .orElseThrow(() -> new ResourceNotFoundException("Asesor no encontrado con ID: " + adviserId));
+        if (!adviser.getStore().getId().equals(storeId)) {
+            throw new AccessDeniedException("El asesor pertenece a otra tienda");
+        }
+        if (adviser.getStatus() == AdviserStatus.DELETED) throw new BusinessException("El asesor está eliminado");
 
         DailyBudgetDistribution day = dailyDistributionRepository
                 .findByBudgetTemplateIdAndDate(template.getId(), date)
@@ -121,13 +132,13 @@ public class BudgetTemplateServiceImpl implements BudgetTemplateService {
         day.setGoalPerAdviser(calculateGoalPerAdviser(day.getDailyAmount(), day.getAdviserCount()));
         dailyDistributionRepository.save(day);
 
-        distributeGoalsToAdvisers(template, year, month);
-        return toResponse(template);
+        syncSummaryGoals(storeId, template, year, month);
+        return toResponse(storeId, template);
     }
 
     @Override
-    public double calculatePafUpToDate(int year, int month, LocalDate cutoffDate) {
-        BudgetTemplate template = findTemplateOrThrow(year, month);
+    public double calculatePafUpToDate(Long storeId, int year, int month, LocalDate cutoffDate) {
+        BudgetTemplate template = findTemplateOrThrow(storeId, year, month);
         return dailyDistributionRepository
                 .findByBudgetTemplateIdAndDateLessThanEqual(template.getId(), cutoffDate)
                 .stream()
@@ -140,10 +151,10 @@ public class BudgetTemplateServiceImpl implements BudgetTemplateService {
      * 1) template, 2) distribuciones hasta cutoff, 3) exclusiones del mes
      */
     @Override
-    public Map<Long, Double> calculateGoalsUpToDatePerAdviser(int year, int month,
+    public Map<Long, Double> calculateGoalsUpToDatePerAdviser(Long storeId, int year, int month,
                                                                LocalDate cutoffDate,
                                                                List<Long> adviserIds) {
-        BudgetTemplate template = findTemplateOrThrow(year, month);
+        BudgetTemplate template = findTemplateOrThrow(storeId, year, month);
         LocalDate startOfMonth = LocalDate.of(year, month, 1);
 
         List<DailyBudgetDistribution> distributions = dailyDistributionRepository
@@ -151,7 +162,7 @@ public class BudgetTemplateServiceImpl implements BudgetTemplateService {
 
         // adviserId → fechas excluidas (cargado en una sola query)
         Map<Long, Set<LocalDate>> exclusionsByAdviser = exclusionRepository
-                .findAllByDateBetween(startOfMonth, cutoffDate)
+                .findAllByAdviserStoreIdAndDateBetween(storeId, startOfMonth, cutoffDate)
                 .stream()
                 .collect(Collectors.groupingBy(
                         e -> e.getAdviser().getId(),
@@ -171,15 +182,15 @@ public class BudgetTemplateServiceImpl implements BudgetTemplateService {
     }
 
     @Override
-    public Map<Long, Double> calculateFullMonthGoalsPerAdviser(int year, int month, List<Long> adviserIds) {
-        BudgetTemplate template = findTemplateOrThrow(year, month);
+    public Map<Long, Double> calculateFullMonthGoalsPerAdviser(Long storeId, int year, int month, List<Long> adviserIds) {
+        BudgetTemplate template = findTemplateOrThrow(storeId, year, month);
         LocalDate startOfMonth = LocalDate.of(year, month, 1);
         LocalDate endOfMonth   = startOfMonth.withDayOfMonth(startOfMonth.lengthOfMonth());
 
         List<DailyBudgetDistribution> allDays = template.getDailyDistributions();
 
         Map<Long, Set<LocalDate>> exclusionsByAdviser = exclusionRepository
-                .findAllByDateBetween(startOfMonth, endOfMonth)
+                .findAllByAdviserStoreIdAndDateBetween(storeId, startOfMonth, endOfMonth)
                 .stream()
                 .collect(Collectors.groupingBy(
                         e -> e.getAdviser().getId(),
@@ -200,10 +211,14 @@ public class BudgetTemplateServiceImpl implements BudgetTemplateService {
 
     // --- Lógica interna ---
 
-    private BudgetTemplate findOrCreateTemplate(int year, int month, double totalBudget) {
+    private BudgetTemplate findOrCreateTemplate(Long storeId, int year, int month, double totalBudget) {
         BudgetTemplate template = budgetTemplateRepository
-                .findByYearAndMonth(year, month)
-                .orElseGet(BudgetTemplate::new);
+                .findByStoreIdAndYearAndMonth(storeId, year, month)
+                .orElseGet(() -> {
+                    BudgetTemplate t = new BudgetTemplate();
+                    t.setStore(storeRepository.getReferenceById(storeId));
+                    return t;
+                });
         template.setYear(year);
         template.setMonth(month);
         template.setTotalBudget(totalBudget);
@@ -249,16 +264,20 @@ public class BudgetTemplateServiceImpl implements BudgetTemplateService {
         return adviserCount <= 0 ? 0 : dailyAmount / adviserCount;
     }
 
-    private void distributeGoalsToAdvisers(BudgetTemplate template, int year, int month) {
-        LocalDate yesterday = LocalDate.now().minusDays(1);
+    /**
+     * Asegura una fila MonthlySummary por asesor activo que vende (el ranking y el historial del ML
+     * se arman sobre esas filas) y le copia la meta acumulada hasta ayer, como antes.
+     * Ya no escribe monthly_goal (§9.2): MonthlySummary.goal no se lee para decidir la meta.
+     */
+    private void syncSummaryGoals(Long storeId, BudgetTemplate template, int year, int month) {
+        LocalDate yesterday = LocalDate.now(clock).minusDays(1);
         LocalDate firstDay  = LocalDate.of(year, month, 1);
 
-        List<Adviser> activeAdvisers = adviserRepository.findAllActiveSellingAdvisers(TeamRole.NON_SELLING);
-        List<Long> adviserIds = activeAdvisers.stream().map(Adviser::getId).toList();
+        List<Adviser> activeAdvisers = adviserRepository.findActiveSellingByStore(storeId, TeamRole.NON_SELLING);
 
         // Una sola query para todas las exclusiones del mes
         Map<Long, Set<LocalDate>> exclusionsByAdviser = exclusionRepository
-                .findAllByDateBetween(firstDay, yesterday)
+                .findAllByAdviserStoreIdAndDateBetween(storeId, firstDay, yesterday)
                 .stream()
                 .collect(Collectors.groupingBy(
                         e -> e.getAdviser().getId(),
@@ -269,31 +288,31 @@ public class BudgetTemplateServiceImpl implements BudgetTemplateService {
                 .filter(d -> !d.getDate().isAfter(yesterday))
                 .toList();
 
-        for (Long adviserId : adviserIds) {
-            Set<LocalDate> excluded = exclusionsByAdviser.getOrDefault(adviserId, Set.of());
+        for (Adviser adviser : activeAdvisers) {
+            Set<LocalDate> excluded = exclusionsByAdviser.getOrDefault(adviser.getId(), Set.of());
             double goal = daysUpToYesterday.stream()
                     .filter(d -> !excluded.contains(d.getDate()))
                     .mapToDouble(DailyBudgetDistribution::getGoalPerAdviser)
                     .sum();
-            goalService.updateGoal(adviserId, goal, year, month);
+            monthlySummaryService.syncGoal(adviser.getId(), year, month, goal);
         }
     }
 
-    private BudgetTemplate findTemplateOrThrow(int year, int month) {
-        return budgetTemplateRepository.findByYearAndMonth(year, month)
+    private BudgetTemplate findTemplateOrThrow(Long storeId, int year, int month) {
+        return budgetTemplateRepository.findByStoreIdAndYearAndMonth(storeId, year, month)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         String.format("No existe presupuesto para %d/%d", month, year)));
     }
 
     // --- Mapeo a respuesta ---
 
-    private BudgetTemplateResponse toResponse(BudgetTemplate template) {
+    private BudgetTemplateResponse toResponse(Long storeId, BudgetTemplate template) {
         LocalDate startOfMonth = LocalDate.of(template.getYear(), template.getMonth(), 1);
         LocalDate endOfMonth   = startOfMonth.withDayOfMonth(startOfMonth.lengthOfMonth());
 
         // Una query para todas las exclusiones del mes
         Map<LocalDate, List<Long>> exclusionIdsByDate = exclusionRepository
-                .findAllByDateBetween(startOfMonth, endOfMonth)
+                .findAllByAdviserStoreIdAndDateBetween(storeId, startOfMonth, endOfMonth)
                 .stream()
                 .collect(Collectors.groupingBy(
                         AdviserDailyExclusion::getDate,

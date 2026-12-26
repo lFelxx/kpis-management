@@ -7,6 +7,10 @@ import com.fcastro.backend_kpis_management.model.dto.sale.SaleRequest;
 import com.fcastro.backend_kpis_management.model.dto.sale.WeekSale;
 import com.fcastro.backend_kpis_management.services.SaleService;
 
+import com.fcastro.backend_kpis_management.security.CurrentStore;
+import com.fcastro.backend_kpis_management.security.StoreAccessService;
+import com.fcastro.backend_kpis_management.services.impl.UserDetailsImpl;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.http.ResponseEntity;
@@ -18,9 +22,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 @RequiredArgsConstructor
 public class SaleController {
     private final SaleService saleService;
+    private final StoreAccessService storeAccess;
 
     @PostMapping("/add")
-    public ResponseEntity<WeekSale> addSale(@RequestBody SaleRequest request) {
-        return ResponseEntity.ok(saleService.processSale(request));
+    public ResponseEntity<WeekSale> addSale(@AuthenticationPrincipal UserDetailsImpl user, @CurrentStore Long storeId,
+            @RequestBody SaleRequest request) {
+        storeAccess.requireWrite(user, storeId);
+        return ResponseEntity.ok(saleService.processSale(storeId, request));
     }
 }

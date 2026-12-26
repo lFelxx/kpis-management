@@ -2,12 +2,12 @@ import { useEffect } from "react";
 import { useAdvisersStore } from "../stores/advisers/advisers.store";
 import { useReportingDateStore } from "../stores/ui/reportingDate.store";
 import { Adviser } from "../../core/domain/Adviser/Adviser";
-import { Toaster } from 'react-hot-toast';
 import { AddEditAdviserModal } from "../components/adviser/modals/AddEditAdviserModal";
 import { useAdviserModalStore } from "../stores/modals/AdviserModalStore";
 import { useAdviserUI } from "../hooks/useAdviserUI";
 import { AdviserTable } from "../components/adviser/AdviserTable";
 import { DeleteAdviserModal } from "../components/adviser/modals/DeleteAdviserModal";
+import { useAuthStore } from "../stores/auth/auth.store";
 import { SumSalesModal } from "../components/adviser/modals/SumSalesModal";
 import { EditUptModal } from "../components/adviser/modals/EditUptModal";
 
@@ -15,7 +15,6 @@ const emptyAdviser: Adviser = {
   id: '',
   name: '',
   lastName: '',
-  sales: 0,
   goalValue: 0,
   active: true,
   teamRole: 'ADVISER',
@@ -24,6 +23,7 @@ const emptyAdviser: Adviser = {
 export const AdvisoryTeam = () => {
   const { advisers, fetchAdvisers } = useAdvisersStore();
   const { openModal } = useAdviserModalStore();
+  const canWrite = useAuthStore((s) => s.hasPermission('DATA_WRITE'));
   const { openDeleteModal, openSumModal, openUptModal } = useAdviserUI();
   const cutoffDate = useReportingDateStore((s) => s.cutoffDate);
 
@@ -41,7 +41,6 @@ export const AdvisoryTeam = () => {
 
   return (
     <div className="p-4 sm:p-6 bg-background">
-      <Toaster position="top-right" />
       <AddEditAdviserModal />
 
       {/* Modal Eliminar */}
@@ -60,12 +59,12 @@ export const AdvisoryTeam = () => {
             <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground">Miembros del equipo</h1>
             <p className="text-muted-foreground mt-1 sm:mt-2 text-sm">Gestiona los miembros del equipo</p>
           </div>
-          <button
+          {canWrite && <button
             onClick={openAddModal}
             className="bg-primary hover:bg-primary/90 text-primary-foreground px-4 py-2 rounded-lg shadow-md transition-colors text-sm self-start sm:self-auto"
           >
             + Agregar integrante
-          </button>
+          </button>}
         </div>
 
         {/* Tabla reutilizable */}

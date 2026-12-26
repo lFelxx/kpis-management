@@ -10,6 +10,11 @@ function yesterday(): string {
   return toDateString(d);
 }
 
+/** Año y mes (1-12) de una fecha "YYYY-MM-DD". */
+export function cutoffYearMonth(cutoffDate: string): { year: number; month: number } {
+  return { year: Number(cutoffDate.slice(0, 4)), month: Number(cutoffDate.slice(5, 7)) };
+}
+
 interface ReportingDateStore {
   cutoffDate: string;
   setCutoffDate: (date: string) => void;

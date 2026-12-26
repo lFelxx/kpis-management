@@ -4,6 +4,7 @@ import {
   ScheduleSlotUpdateRequest,
   ScheduleConfig,
 } from '../../core/domain/Schedule/Schedule';
+import { filenameFromContentDisposition } from './contentDisposition';
 import { ScheduleRepository } from '../../core/interfaces/repositories/ScheduleRepository';
 import { request } from './apiClient';
 
@@ -117,9 +118,9 @@ export class ScheduleApiRepository implements ScheduleRepository {
     if (!r.ok) throw new Error('Error al guardar el orden del equipo');
   }
 
-  async exportExcel(id: number): Promise<Blob> {
+  async exportExcel(id: number): Promise<{ blob: Blob; filename: string | null }> {
     const r = await request(`${this.base}/${id}/export`, {}, { requireAuth: true });
     if (!r.ok) throw new Error('Error al exportar el horario');
-    return r.blob();
+    return { blob: await r.blob(), filename: filenameFromContentDisposition(r.headers.get('Content-Disposition')) };
   }
 }

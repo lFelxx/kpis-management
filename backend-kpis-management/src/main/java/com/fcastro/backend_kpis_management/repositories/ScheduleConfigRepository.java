@@ -7,5 +7,5 @@ import java.util.Optional;
 
 public interface ScheduleConfigRepository extends JpaRepository<ScheduleConfig, Long> {
 
-    Optional<ScheduleConfig> findFirstBy();
+    Optional<ScheduleConfig> findByStoreId(Long storeId);
 }

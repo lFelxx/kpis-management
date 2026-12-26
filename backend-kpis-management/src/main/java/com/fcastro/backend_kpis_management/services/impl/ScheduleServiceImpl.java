@@ -7,13 +7,16 @@ import com.fcastro.backend_kpis_management.model.entities.WeeklySchedule;
 import com.fcastro.backend_kpis_management.model.enums.TeamRole;
 import com.fcastro.backend_kpis_management.repositories.AdviserRepository;
 import com.fcastro.backend_kpis_management.repositories.ScheduleConfigRepository;
+import com.fcastro.backend_kpis_management.repositories.StoreRepository;
 import com.fcastro.backend_kpis_management.repositories.ScheduleSlotRepository;
 import com.fcastro.backend_kpis_management.repositories.ShiftTemplateRepository;
 import com.fcastro.backend_kpis_management.repositories.WeeklyScheduleRepository;
 import com.fcastro.backend_kpis_management.services.AdviserScheduleOrder;
 import com.fcastro.backend_kpis_management.services.ScheduleService;
+import com.fcastro.backend_kpis_management.services.ShiftTemplateService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -34,13 +37,15 @@ public class ScheduleServiceImpl implements ScheduleService {
     private final ScheduleConfigRepository configRepo;
     private final AdviserRepository adviserRepo;
     private final ShiftTemplateRepository shiftTemplateRepo;
+    private final StoreRepository storeRepository;
+    private final ShiftTemplateService shiftTemplateService;
 
     @Override
     @Transactional
-    public WeeklyScheduleResponse create(LocalDate weekStart) {
+    public WeeklyScheduleResponse create(Long storeId, LocalDate weekStart) {
         LocalDate monday = weekStart.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
 
-        if (scheduleRepo.existsByWeekStart(monday)) {
+        if (scheduleRepo.existsByStoreIdAndWeekStart(storeId, monday)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "Ya existe un horario para la semana del " + monday);
         }
@@ -48,9 +53,10 @@ public class ScheduleServiceImpl implements ScheduleService {
         WeeklySchedule schedule = new WeeklySchedule();
         schedule.setWeekStart(monday);
         schedule.setWeekEnd(monday.plusDays(6));
+        schedule.setStore(storeRepository.getReferenceById(storeId));
 
         // Create empty slots for every active adviser × 7 days
-        var advisers = adviserRepo.findAllActiveAdvisers();
+        var advisers = adviserRepo.findActiveByStore(storeId);
         List<ScheduleSlot> slots = new ArrayList<>();
         for (var adviser : advisers) {
             for (int day = 1; day <= 7; day++) {
@@ -69,8 +75,8 @@ public class ScheduleServiceImpl implements ScheduleService {
 
     @Override
     @Transactional
-    public WeeklyScheduleResponse getById(Long id) {
-        WeeklySchedule schedule = findOrThrow(id);
+    public WeeklyScheduleResponse getById(Long storeId, Long id) {
+        WeeklySchedule schedule = requireSchedule(storeId, id);
         if (!"PUBLISHED".equals(schedule.getStatus())) {
             syncMissingMembers(schedule);
         }
@@ -78,7 +84,7 @@ public class ScheduleServiceImpl implements ScheduleService {
     }
 
     private void syncMissingMembers(WeeklySchedule schedule) {
-        var activeAdvisers = adviserRepo.findAllActiveAdvisers();
+        var activeAdvisers = adviserRepo.findActiveByStore(schedule.getStore().getId());
         var existingAdviserIds = schedule.getSlots().stream()
                 .map(s -> s.getAdviser().getId())
                 .collect(java.util.stream.Collectors.toSet());
@@ -104,17 +110,19 @@ public class ScheduleServiceImpl implements ScheduleService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<WeeklyScheduleSummary> getAll() {
-        return scheduleRepo.findAllOrderByWeekStartDesc().stream()
+    public List<WeeklyScheduleSummary> getAll(Long storeId) {
+        return scheduleRepo.findByStoreIdOrderByWeekStartDesc(storeId).stream()
                 .map(s -> new WeeklyScheduleSummary(s.getId(), s.getWeekStart(), s.getWeekEnd(), s.getStatus()))
                 .toList();
     }
 
     @Override
     @Transactional
-    public WeeklyScheduleResponse updateSlot(Long slotId, ScheduleSlotUpdateRequest request) {
+    public WeeklyScheduleResponse updateSlot(Long storeId, Long slotId, ScheduleSlotUpdateRequest request) {
         ScheduleSlot slot = slotRepo.findById(slotId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Slot no encontrado: " + slotId));
+        requireSameStore(storeId, slot.getSchedule());
+        if (request.shiftTemplateId() != null) shiftTemplateService.requireTemplate(storeId, request.shiftTemplateId());
 
         if ("PUBLISHED".equals(slot.getSchedule().getStatus())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
@@ -154,16 +162,16 @@ public class ScheduleServiceImpl implements ScheduleService {
 
     @Override
     @Transactional
-    public WeeklyScheduleResponse publish(Long id) {
-        WeeklySchedule schedule = findOrThrow(id);
+    public WeeklyScheduleResponse publish(Long storeId, Long id) {
+        WeeklySchedule schedule = requireSchedule(storeId, id);
         schedule.setStatus("PUBLISHED");
         return toResponse(scheduleRepo.save(schedule));
     }
 
     @Override
     @Transactional
-    public WeeklyScheduleResponse unpublish(Long id) {
-        WeeklySchedule schedule = findOrThrow(id);
+    public WeeklyScheduleResponse unpublish(Long storeId, Long id) {
+        WeeklySchedule schedule = requireSchedule(storeId, id);
         if (!"PUBLISHED".equals(schedule.getStatus())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "El horario no está publicado");
@@ -174,16 +182,17 @@ public class ScheduleServiceImpl implements ScheduleService {
 
     @Override
     @Transactional(readOnly = true)
-    public ScheduleConfigResponse getConfig() {
-        ScheduleConfig config = configRepo.findFirstBy()
+    public ScheduleConfigResponse getConfig(Long storeId) {
+        ScheduleConfig config = configRepo.findByStoreId(storeId)
                 .orElseGet(this::defaultConfig);
         return toConfigResponse(config);
     }
 
     @Override
     @Transactional
-    public ScheduleConfigResponse saveConfig(ScheduleConfigRequest request) {
-        ScheduleConfig config = configRepo.findFirstBy().orElseGet(ScheduleConfig::new);
+    public ScheduleConfigResponse saveConfig(Long storeId, ScheduleConfigRequest request) {
+        ScheduleConfig config = configRepo.findByStoreId(storeId).orElseGet(ScheduleConfig::new);
+        if (config.getStore() == null) config.setStore(storeRepository.getReferenceById(storeId));
 
         if (request.storeOpenTime() != null) config.setStoreOpenTime(request.storeOpenTime());
         if (request.storeCloseTime() != null) config.setStoreCloseTime(request.storeCloseTime());
@@ -200,8 +209,8 @@ public class ScheduleServiceImpl implements ScheduleService {
 
     @Override
     @Transactional
-    public WeeklyScheduleResponse clearSlots(Long id) {
-        WeeklySchedule schedule = findOrThrow(id);
+    public WeeklyScheduleResponse clearSlots(Long storeId, Long id) {
+        WeeklySchedule schedule = requireSchedule(storeId, id);
         if ("PUBLISHED".equals(schedule.getStatus())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "No se puede limpiar un horario publicado");
@@ -219,7 +228,7 @@ public class ScheduleServiceImpl implements ScheduleService {
 
     @Override
     @Transactional
-    public void reorderTeam(List<Long> adviserIds) {
+    public void reorderTeam(Long storeId, List<Long> adviserIds) {
         if (adviserIds == null || adviserIds.stream().distinct().count() != adviserIds.size()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La lista de integrantes es inválida");
         }
@@ -227,6 +236,11 @@ public class ScheduleServiceImpl implements ScheduleService {
         if (advisers.size() != adviserIds.size()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Hay integrantes que no existen");
         }
+        advisers.forEach(a -> {
+            if (!a.getStore().getId().equals(storeId)) {
+                throw new AccessDeniedException("El asesor pertenece a otra tienda");
+            }
+        });
         advisers.forEach(a -> a.setScheduleOrder(adviserIds.indexOf(a.getId())));
         adviserRepo.saveAll(advisers);
     }
@@ -296,7 +310,7 @@ public class ScheduleServiceImpl implements ScheduleService {
                 shiftTemplateRepo.findById(slot.getShiftTemplateId())
                     .map(t -> Boolean.TRUE.equals(t.getHasLunch()))
                     .orElse(false);
-            int lunch = hasLunch ? lunchMinutes() : 0;
+            int lunch = hasLunch ? lunchMinutes(slot.getSchedule().getStore().getId()) : 0;
             netMinutes = Math.max(0, gross - lunch);
         }
 
@@ -317,8 +331,8 @@ public class ScheduleServiceImpl implements ScheduleService {
     }
 
     /** Minutos de almuerzo de un turno que lo incluye: siempre se descuentan, sin importar la franja horaria. */
-    private int lunchMinutes() {
-        return configRepo.findFirstBy()
+    private int lunchMinutes(Long storeId) {
+        return configRepo.findByStoreId(storeId)
                 .map(ScheduleConfig::getLunchMinutes)
                 .orElse(60);
     }
@@ -331,7 +345,7 @@ public class ScheduleServiceImpl implements ScheduleService {
      */
     private List<String> buildWarnings(WeeklySchedule schedule) {
         List<String> warnings = new ArrayList<>();
-        ScheduleConfig cfg = configRepo.findFirstBy().orElseGet(this::defaultConfig);
+        ScheduleConfig cfg = configRepo.findByStoreId(schedule.getStore().getId()).orElseGet(this::defaultConfig);
 
         for (int day = 1; day <= 7; day++) {
             final int d = day;
@@ -415,8 +429,17 @@ public class ScheduleServiceImpl implements ScheduleService {
         );
     }
 
-    private WeeklySchedule findOrThrow(Long id) {
-        return scheduleRepo.findById(id)
+    @Override
+    public WeeklySchedule requireSchedule(Long storeId, Long id) {
+        WeeklySchedule schedule = scheduleRepo.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Horario no encontrado: " + id));
+        requireSameStore(storeId, schedule);
+        return schedule;
+    }
+
+    private static void requireSameStore(Long storeId, WeeklySchedule schedule) {
+        if (!schedule.getStore().getId().equals(storeId)) {
+            throw new AccessDeniedException("El horario pertenece a otra tienda");
+        }
     }
 }

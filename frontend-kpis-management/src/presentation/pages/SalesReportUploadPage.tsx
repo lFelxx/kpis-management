@@ -33,7 +33,7 @@ function SummaryCard({ label, value }: { label: string; value: string }) {
   );
 }
 
-function UnmatchedVendorsAlert({ vendors }: { vendors: string[] }) {
+function NameListAlert({ vendors, title, hint }: { vendors: string[]; title?: string; hint?: string }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: -8 }}
@@ -44,10 +44,10 @@ function UnmatchedVendorsAlert({ vendors }: { vendors: string[] }) {
       <FaExclamationTriangle size={16} className="shrink-0 mt-0.5" style={{ color: '#fbbf24' }} />
       <div>
         <p className="text-sm font-bold" style={{ color: '#fbbf24' }}>
-          {vendors.length} vendedor{vendors.length > 1 ? 'es' : ''} sin coincidencia
+          {title ?? `${vendors.length} vendedor${vendors.length > 1 ? 'es' : ''} sin coincidencia`}
         </p>
         <p className="text-xs mt-1" style={{ color: 'rgba(251,191,36,0.6)' }}>
-          Los siguientes nombres del CSV no coinciden con ningún asesor registrado:
+          {hint ?? 'Los siguientes nombres del CSV no coinciden con ningún asesor registrado:'}
         </p>
         <ul className="mt-2 space-y-0.5">
           {vendors.map((v) => (
@@ -241,7 +241,14 @@ export const SalesReportUploadPage = () => {
               <UploadSuccessBanner count={lastUploadResult.processedCount} />
             )}
             {lastUploadResult.unmatchedVendors.length > 0 && (
-              <UnmatchedVendorsAlert vendors={lastUploadResult.unmatchedVendors} />
+              <NameListAlert vendors={lastUploadResult.unmatchedVendors} />
+            )}
+            {(lastUploadResult.inactiveAdvisers?.length ?? 0) > 0 && (
+              <NameListAlert
+                vendors={lastUploadResult.inactiveAdvisers}
+                title="Asesores inactivos en el CSV"
+                hint="Estos asesores están inactivos: sus ventas se procesaron, pero revisa si deben seguir en el reporte:"
+              />
             )}
           </div>
         )}

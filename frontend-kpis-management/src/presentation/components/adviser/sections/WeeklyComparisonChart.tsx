@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { useAdviserWow } from '../../../hooks/useAdviserWow';
 import { motion } from 'framer-motion';
-import { ArrowUpRight, ArrowDownRight, Calendar, RefreshCcw, LayoutGrid } from 'lucide-react';
+import { LuArrowUpRight, LuArrowDownRight, LuCalendar, LuRefreshCcw, LuLayoutGrid } from 'react-icons/lu';
 import { formatCurrency } from '../../../lib/format';
 
 import { EMERALD, CYAN } from '../../../lib/colors';
@@ -20,7 +20,7 @@ export const WeeklyComparisonChart: React.FC<WeeklyComparisonChartProps> = ({ ad
       <div className="rounded-[2rem] p-8 min-h-[400px] flex items-center justify-center"
         style={{ background: 'var(--s-card)', border: '1px solid var(--b-line)' }}>
         <div className="flex flex-col items-center gap-4">
-          <RefreshCcw className="w-8 h-8 animate-spin" style={{ color: EMERALD }} />
+          <LuRefreshCcw className="w-8 h-8 animate-spin" style={{ color: EMERALD }} />
           <p className="text-xs font-black uppercase tracking-widest" style={{ color: 'var(--t-micro)' }}>
             Analizando semanas...
           </p>
@@ -66,7 +66,7 @@ export const WeeklyComparisonChart: React.FC<WeeklyComparisonChartProps> = ({ ad
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-10">
         <div className="flex items-center gap-4 text-left">
           <div className="p-3 rounded-2xl" style={{ background: `${CYAN}12`, border: `1px solid ${CYAN}25` }}>
-            <Calendar className="w-6 h-6" style={{ color: CYAN }} />
+            <LuCalendar className="w-6 h-6" style={{ color: CYAN }} />
           </div>
           <div>
             <h3 className="text-lg font-black tracking-tight uppercase" style={{ color: 'var(--t-primary)' }}>Comparativa Semanal</h3>
@@ -76,7 +76,7 @@ export const WeeklyComparisonChart: React.FC<WeeklyComparisonChartProps> = ({ ad
           </div>
         </div>
         <button onClick={fetch} disabled={loading} className="btn-primary flex items-center gap-2 group">
-          <RefreshCcw className={`w-4 h-4 ${loading ? 'animate-spin' : 'group-hover:rotate-180 transition-transform duration-500'}`} />
+          <LuRefreshCcw className={`w-4 h-4 ${loading ? 'animate-spin' : 'group-hover:rotate-180 transition-transform duration-500'}`} />
           <span>Actualizar Datos</span>
         </button>
       </div>
@@ -93,7 +93,7 @@ export const WeeklyComparisonChart: React.FC<WeeklyComparisonChartProps> = ({ ad
         <div className="rounded-[2rem] p-6 text-left relative overflow-hidden group"
           style={{ background: `${EMERALD}0d`, border: `1px solid ${EMERALD}25` }}>
           <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:scale-110 transition-transform">
-            <ArrowUpRight className="w-12 h-12" style={{ color: EMERALD }} />
+            <LuArrowUpRight className="w-12 h-12" style={{ color: EMERALD }} />
           </div>
           <p className="text-[10px] font-black uppercase tracking-widest mb-1" style={{ color: EMERALD }}>
             Semana Actual
@@ -108,7 +108,7 @@ export const WeeklyComparisonChart: React.FC<WeeklyComparisonChartProps> = ({ ad
         <div className="rounded-[2rem] p-6 text-left relative overflow-hidden group"
           style={{ background: 'var(--s-subtle)', border: '1px solid var(--b-subtle)' }}>
           <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:scale-110 transition-transform">
-            <Calendar className="w-12 h-12" style={{ color: 'var(--t-secondary)' }} />
+            <LuCalendar className="w-12 h-12" style={{ color: 'var(--t-secondary)' }} />
           </div>
           <p className="text-[10px] font-black uppercase tracking-widest mb-1" style={{ color: 'var(--t-muted)' }}>
             Semana Anterior
@@ -127,8 +127,8 @@ export const WeeklyComparisonChart: React.FC<WeeklyComparisonChartProps> = ({ ad
           }}>
           <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:scale-110 transition-transform">
             {displayData.isPositive
-              ? <ArrowUpRight className="w-12 h-12" style={{ color: EMERALD }} />
-              : <ArrowDownRight className="w-12 h-12" style={{ color: '#f87171' }} />
+              ? <LuArrowUpRight className="w-12 h-12" style={{ color: EMERALD }} />
+              : <LuArrowDownRight className="w-12 h-12" style={{ color: '#f87171' }} />
             }
           </div>
           <p className="text-[10px] font-black uppercase tracking-widest mb-1"
@@ -150,7 +150,7 @@ export const WeeklyComparisonChart: React.FC<WeeklyComparisonChartProps> = ({ ad
       <div className="rounded-[2rem] border p-8"
         style={{ background: 'var(--s-subtle)', border: '1px solid var(--b-subtle)' }}>
         <div className="flex items-center gap-3 mb-10 text-left">
-          <LayoutGrid className="w-5 h-5" style={{ color: EMERALD }} />
+          <LuLayoutGrid className="w-5 h-5" style={{ color: EMERALD }} />
           <h4 className="text-sm font-black uppercase tracking-widest" style={{ color: 'var(--t-secondary)' }}>Benchmarking Visual</h4>
         </div>
 
