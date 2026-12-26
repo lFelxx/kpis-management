@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useAuthStore } from '../stores/auth/auth.store';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FaCalendarAlt, FaEdit, FaUndo, FaCheckCircle, FaBan } from 'react-icons/fa';
 import { FileDropZone } from '../components/ui/FileDropZone';
@@ -193,6 +194,7 @@ export const BudgetTemplatePage = () => {
   const { template, loading, uploadTemplate, fetchTemplate, resetOverride } = useBudgetStore();
   const { advisers, fetchAdvisers } = useAdvisersStore();
   const { theme } = useTheme();
+  const canWrite = useAuthStore((st) => st.hasPermission('DATA_WRITE'));
   const now = new Date();
   const [year, setYear] = useState(now.getFullYear());
   const [month, setMonth] = useState(now.getMonth() + 1);
@@ -257,7 +259,7 @@ export const BudgetTemplatePage = () => {
           Distribución de Presupuesto
         </h1>
         <p className="text-sm" style={{ color: 'var(--t-muted)' }}>
-          Sube el Excel mensual para distribuir metas diarias por asesor
+          {canWrite ? 'Sube el Excel mensual para distribuir metas diarias por asesor' : 'Distribución de metas diarias por asesor'}
         </p>
       </div>
 
@@ -283,13 +285,13 @@ export const BudgetTemplatePage = () => {
           </div>
         </div>
 
-        <FileDropZone
+        {canWrite && <FileDropZone
           accept=".xlsx,.xls"
           acceptLabel="Excel (.xlsx)"
           onFile={handleFile}
           loading={loading}
           className="py-6"
-        />
+        />}
       </div>
 
       {template && (
@@ -407,28 +409,28 @@ export const BudgetTemplatePage = () => {
                               {adviser.name}
                             </span>
                           ))}
-                          <motion.button
+                          {canWrite && <motion.button
                             whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}
                             onClick={() => setAbsenceDay(day)}
                             className="p-1.5 rounded-lg cursor-pointer transition-colors"
                             style={{ background: hasAbsences ? 'rgba(239,68,68,0.1)' : 'var(--s-subtle)', color: hasAbsences ? '#ef4444' : 'var(--t-micro)' }}
                             title="Gestionar ausencias">
                             <FaBan size={11} />
-                          </motion.button>
+                          </motion.button>}
                         </div>
                       </td>
 
                       <td className="px-5 py-3.5">
                         <div className="flex items-center gap-2">
-                          <motion.button
+                          {canWrite && <motion.button
                             whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}
                             onClick={() => setEditingDay(day)}
                             className="p-1.5 rounded-lg cursor-pointer transition-colors"
                             style={{ background: 'var(--s-subtle)', color: 'var(--t-muted)' }}
                             title="Editar asesores">
                             <FaEdit size={12} />
-                          </motion.button>
-                          {day.manualOverride && (
+                          </motion.button>}
+                          {canWrite && day.manualOverride && (
                             <motion.button
                               whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}
                               onClick={() => resetOverride(year, month, day.date)}

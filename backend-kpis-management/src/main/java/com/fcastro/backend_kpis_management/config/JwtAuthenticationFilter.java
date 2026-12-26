@@ -11,6 +11,7 @@ import org.springframework.security.web.authentication.WebAuthenticationDetailsS
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+import com.fcastro.backend_kpis_management.services.impl.UserDetailsImpl;
 import com.fcastro.backend_kpis_management.services.impl.UserDetailsServiceImpl;
 import com.fcastro.backend_kpis_management.util.JwtUtils;
 
@@ -25,6 +26,10 @@ import lombok.extern.slf4j.Slf4j;
 @Component
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
+
+    /** El frontend reconoce este mensaje exacto y lleva al usuario a Mi perfil. */
+    public static final String PASSWORD_CHANGE_REQUIRED = "Debes cambiar tu contraseña temporal antes de continuar";
+    private static final java.util.Set<String> ALLOWED_WHILE_TEMPORARY = java.util.Set.of("/api/me", "/api/me/password", "/api/app/info");
 
     private final JwtUtils jwtUtils;
     private final UserDetailsServiceImpl userDetailsService;
@@ -60,7 +65,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             try {
                 UserDetails userDetails = userDetailsService.loadUserByUsername(username);
 
-                if (jwtUtils.validateToken(token, userDetails)) {
+                // Un usuario desactivado pierde el acceso ya, no al vencer su token
+                if (userDetails.isEnabled() && jwtUtils.validateToken(token, userDetails)) {
                     var authToken = new UsernamePasswordAuthenticationToken(
                             userDetails,
                             null,
@@ -69,6 +75,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                     SecurityContextHolder.getContext().setAuthentication(authToken);
                     log.info("Usuario autenticado correctamente: {}", username);
+
+                    // Con contraseña temporal solo puede ver su perfil y cambiarla
+                    if (userDetails instanceof UserDetailsImpl u && u.isMustChangePassword()
+                            && !ALLOWED_WHILE_TEMPORARY.contains(request.getRequestURI().substring(request.getContextPath().length()))) {
+                        response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                        response.setContentType("application/json;charset=UTF-8");
+                        response.getWriter().write("{\"status\":403,\"message\":\"" + PASSWORD_CHANGE_REQUIRED
+                                + "\",\"timestamp\":" + System.currentTimeMillis() + "}");
+                        return;
+                    }
                 } else {
                     log.warn("Token inválido para usuario: {}", username);
                 }

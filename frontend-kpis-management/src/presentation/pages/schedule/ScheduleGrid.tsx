@@ -2,7 +2,7 @@ import { useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence, Reorder, useDragControls } from 'framer-motion';
 import { MdDragIndicator } from 'react-icons/md';
-import toast from 'react-hot-toast';
+import { notificationService } from '../../../core/instances/instances';
 import { WeeklySchedule, ScheduleSlot, DAY_LABELS, grossMinutes, formatTotalWithLunch } from '../../../core/domain/Schedule/Schedule';
 import { Brush } from './ShiftBrushBar';
 
@@ -15,6 +15,8 @@ interface Props {
   onCellDoubleClick: (slot: ScheduleSlot) => void;
   /** Se llama al soltar una fila (o moverla con el teclado) con los ids en su nuevo orden. */
   onReorder: (adviserIds: number[]) => void;
+  /** Sin DATA_WRITE: no se puede reordenar el equipo. */
+  readOnly?: boolean;
 }
 
 // 6am–midnight = 18h window for the time bar
@@ -184,12 +186,14 @@ function fmtShort(t: string) {
 
 // ─── Cell ────────────────────────────────────────────────────────────────────
 
-const PUBLISHED_TOAST_ID = 'schedule-locked';
+const LOCKED_TOAST_ID = 'schedule-locked';
 
 interface CellProps {
   slot: ScheduleSlot | undefined;
   brushes: Brush[];
   isPublished: boolean;
+  /** Quien no tiene SCHEDULE_WRITE: ve los turnos con su color pero no los cambia. */
+  readOnly: boolean;
   isToday: boolean;
   showShiftNames: boolean;
   columnWarnings: string[];
@@ -197,24 +201,18 @@ interface CellProps {
   onCellDoubleClick: (slot: ScheduleSlot) => void;
 }
 
-function Cell({ slot, brushes, isPublished, isToday, showShiftNames, columnWarnings, onCellClick, onCellDoubleClick }: CellProps) {
+function Cell({ slot, brushes, isPublished, readOnly, isToday, showShiftNames, columnWarnings, onCellClick, onCellDoubleClick }: CellProps) {
   const [shaking, setShaking] = useState(false);
   const hasColWarn = columnWarnings.length > 0;
+  const locked = isPublished || readOnly;
 
   const handleClick = () => {
-    if (isPublished) {
+    if (locked) {
       setShaking(true);
       setTimeout(() => setShaking(false), 350);
-      toast('Horario publicado · usa Desbloquear para editar', {
-        id: PUBLISHED_TOAST_ID,
-        duration: 2500,
-        style: { fontSize: '13px' },
-        icon: (
-          <svg viewBox="0 0 20 20" fill="currentColor" style={{ width: 14, height: 14, color: '#10b981', flexShrink: 0 }}>
-            <path fillRule="evenodd" d="M10 1a4.5 4.5 0 0 0-4.5 4.5V9H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-.5V5.5A4.5 4.5 0 0 0 10 1Zm3 8V5.5a3 3 0 1 0-6 0V9h6Z" clipRule="evenodd" />
-          </svg>
-        ),
-      });
+      notificationService.showInfo(readOnly
+        ? 'No tienes permiso para cambiar el horario: solo puedes consultarlo.'
+        : 'Este horario ya está publicado. Usa Desbloquear para editarlo.', LOCKED_TOAST_ID);
       return;
     }
     if (slot) onCellClick(slot);
@@ -222,13 +220,13 @@ function Cell({ slot, brushes, isPublished, isToday, showShiftNames, columnWarni
 
   const handleDoubleClick = (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (isPublished || !slot || slot.isRestDay || !slot.shiftTemplateId) return;
+    if (locked || !slot || slot.isRestDay || !slot.shiftTemplateId) return;
     onCellDoubleClick(slot);
   };
 
   if (!slot) return (
     <div className="h-[66px] rounded-xl border border-dashed"
-      style={{ borderColor: hasColWarn ? 'rgba(245,158,11,0.40)' : 'rgba(255,255,255,0.07)' }} />
+      style={{ borderColor: hasColWarn ? 'rgba(245,158,11,0.40)' : 'var(--b-subtle)' }} />
   );
 
   const brush = detectBrush(slot, brushes);
@@ -240,15 +238,15 @@ function Cell({ slot, brushes, isPublished, isToday, showShiftNames, columnWarni
   const warnBorder = hasColWarn ? 'rgba(245,158,11,0.55)' : null;
 
   if (isEmpty) {
-    if (isPublished) {
+    if (locked) {
       return (
         <motion.div
           animate={shaking ? { x: [0, -3, 3, -3, 3, 0] } : { x: 0 }}
           transition={{ duration: 0.3 }}
           onClick={handleClick}
-          className="h-[66px] rounded-xl border border-dashed cursor-not-allowed"
+          className="h-[66px] rounded-xl border border-dashed cursor-default"
           style={{
-            borderColor: warnBorder ?? (isToday ? 'rgba(16,185,129,0.25)' : 'rgba(255,255,255,0.07)'),
+            borderColor: warnBorder ?? (isToday ? 'rgba(16,185,129,0.25)' : 'var(--b-subtle)'),
             background: isToday ? 'rgba(16,185,129,0.04)' : 'transparent',
           }}
         />
@@ -259,10 +257,10 @@ function Cell({ slot, brushes, isPublished, isToday, showShiftNames, columnWarni
         onClick={handleClick}
         className="h-[66px] w-full rounded-xl border border-dashed transition-all duration-150 cursor-pointer"
         style={{
-          borderColor: warnBorder ?? (isToday ? 'rgba(16,185,129,0.25)' : 'rgba(255,255,255,0.07)'),
+          borderColor: warnBorder ?? (isToday ? 'rgba(16,185,129,0.25)' : 'var(--b-subtle)'),
           background: isToday ? 'rgba(16,185,129,0.04)' : 'transparent',
         }}
-        onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.04)'; }}
+        onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = 'var(--s-subtle)'; }}
         onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = isToday ? 'rgba(16,185,129,0.04)' : 'transparent'; }}
       />
     );
@@ -291,10 +289,10 @@ function Cell({ slot, brushes, isPublished, isToday, showShiftNames, columnWarni
       onDoubleClick={handleDoubleClick}
       animate={shaking ? { x: [0, -3, 3, -3, 3, 0] } : { x: 0 }}
       transition={{ duration: 0.3 }}
-      title={!isPublished && !isRest && slot.shiftTemplateId ? 'Doble clic para ajustar horas' : undefined}
+      title={!locked && !isRest && slot.shiftTemplateId ? 'Doble clic para ajustar horas' : undefined}
       className={[
         'h-[66px] w-full rounded-xl border flex flex-col justify-between px-2.5 py-2 text-left transition-all duration-150',
-        isPublished ? 'cursor-not-allowed' : 'cursor-pointer',
+        locked ? 'cursor-default' : 'cursor-pointer',
       ].join(' ')}
       style={{
         background: hex2rgba(color, isToday ? 0.20 : 0.14),
@@ -303,7 +301,7 @@ function Cell({ slot, brushes, isPublished, isToday, showShiftNames, columnWarni
         boxShadow: hasColWarn ? 'inset 0 0 0 1px rgba(245,158,11,0.12)' : 'none',
       }}
       onMouseEnter={(e) => {
-        if (!isPublished) {
+        if (!locked) {
           (e.currentTarget as HTMLElement).style.transform = 'translateY(-1px)';
           (e.currentTarget as HTMLElement).style.background = hex2rgba(color, 0.22);
         }
@@ -336,10 +334,10 @@ function Cell({ slot, brushes, isPublished, isToday, showShiftNames, columnWarni
       {!isRest && !isNoHours && displayStart && (
         <div className="flex flex-col gap-1">
           <span className={showShiftNames ? 'text-[11px] font-mono' : 'text-[11px] font-mono font-semibold'}
-            style={{ color: 'rgba(255,255,255,0.70)' }}>
+            style={{ color: 'var(--t-secondary)' }}>
             {fmtShort(displayStart)} – {fmtShort(displayEnd)}
           </span>
-          <div className="relative h-[3px] rounded-full" style={{ background: 'rgba(255,255,255,0.07)' }}>
+          <div className="relative h-[3px] rounded-full" style={{ background: 'var(--b-line)' }}>
             <div className="absolute top-0 bottom-0 rounded-full"
               style={{ left: `${barLeft}%`, width: `${barWidth}%`, background: color }} />
           </div>
@@ -364,10 +362,12 @@ interface ReorderRowProps {
   /** Mueve la fila una posición (-1 arriba, 1 abajo); es la alternativa al arrastre para teclado. */
   onMove: (delta: -1 | 1) => void;
   onDragEnd: () => void;
+  /** Sin permiso de escritura: no hay manija para reordenar. */
+  readOnly?: boolean;
   children: React.ReactNode;
 }
 
-function ReorderRow({ id, name, onMove, onDragEnd, children }: ReorderRowProps) {
+function ReorderRow({ id, name, onMove, onDragEnd, readOnly, children }: ReorderRowProps) {
   const controls = useDragControls();
 
   return (
@@ -382,7 +382,7 @@ function ReorderRow({ id, name, onMove, onDragEnd, children }: ReorderRowProps) 
       style={{ gridTemplateColumns: '210px repeat(7, minmax(0, 1fr)) 160px', borderColor: 'var(--b-line)' }}
     >
       {/* Está fuera del flujo (absolute) y no sale en la imagen exportada */}
-      <button
+      {!readOnly && <button
         type="button"
         data-html2canvas-ignore="true"
         aria-label={`Reordenar a ${name}: arrastra o usa las flechas arriba y abajo`}
@@ -396,7 +396,7 @@ function ReorderRow({ id, name, onMove, onDragEnd, children }: ReorderRowProps) 
         style={{ color: 'var(--t-muted)' }}
       >
         <MdDragIndicator size={16} aria-hidden="true" />
-      </button>
+      </button>}
       {children}
     </Reorder.Item>
   );
@@ -404,7 +404,7 @@ function ReorderRow({ id, name, onMove, onDragEnd, children }: ReorderRowProps) 
 
 // ─── Main grid ───────────────────────────────────────────────────────────────
 
-export function ScheduleGrid({ schedule, weekDates, brushes, showShiftNames, onCellClick, onCellDoubleClick, onReorder }: Props) {
+export function ScheduleGrid({ schedule, weekDates, brushes, showShiftNames, onCellClick, onCellDoubleClick, onReorder, readOnly }: Props) {
   const { byDay, byAdviser } = parseWarnings(schedule.warnings ?? []);
 
   const grouped = new Map<number, { name: string; role: string; slots: ScheduleSlot[] }>();
@@ -525,6 +525,7 @@ export function ScheduleGrid({ schedule, weekDates, brushes, showShiftNames, onC
             return (
               <ReorderRow key={adviserId} id={adviserId} name={name}
                 onMove={(delta) => moveRow(adviserId, delta)}
+                readOnly={readOnly}
                 onDragEnd={() => commitOrder(order)}>
                 {/* Adviser info — amber left stripe if has warnings */}
                 <div className="flex items-center gap-3 min-w-0 py-1 pl-1"
@@ -555,6 +556,7 @@ export function ScheduleGrid({ schedule, weekDates, brushes, showShiftNames, onC
                     slot={byDay2.get(day)}
                     brushes={brushes}
                     isPublished={isPublished}
+                    readOnly={!!readOnly}
                     isToday={day - 1 === todayIdx}
                     showShiftNames={showShiftNames}
                     columnWarnings={byDay.get(day) ?? []}
@@ -572,7 +574,7 @@ export function ScheduleGrid({ schedule, weekDates, brushes, showShiftNames, onC
                     </span>
                     <span className="text-[12px] font-semibold" style={{ color: 'var(--t-muted)' }}>h</span>
                   </div>
-                  <div className="w-full h-1 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)' }}>
+                  <div className="w-full h-1 rounded-full overflow-hidden" style={{ background: 'var(--b-line)' }}>
                     <div className="h-full rounded-full transition-all duration-500"
                       style={{
                         width: `${pct}%`,

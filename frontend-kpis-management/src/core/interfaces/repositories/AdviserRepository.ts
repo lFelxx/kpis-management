@@ -1,3 +1,4 @@
+import { DailyPulseDay } from '../../domain/Metrics/DailyPulse';
 import { Adviser } from '../../domain/Adviser/Adviser';
 import { DashboardMetrics } from '../../domain/Adviser/DashboardMetrics';
 
@@ -12,5 +13,6 @@ export interface AdviserRepository {
   updateMonthlySales(id: string, year: number, month: number, totalSales: number ): Promise<void>;
   updateAllGoals(year: number, month: number, goal: number): Promise<void>;
   getDashboardMetrics(year: number, month: number, cutoffDate: string): Promise<DashboardMetrics>;
+  getDailyPulse(year: number, month: number): Promise<DailyPulseDay[]>;
   getMonthlyCommissions(adviserId: string, year: number): Promise<number[]>;
 } 

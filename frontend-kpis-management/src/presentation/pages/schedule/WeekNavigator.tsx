@@ -8,6 +8,8 @@ interface Props {
   selectedId: number | null;
   onSelect: (id: number) => void;
   onCreateWeek: (weekStart: string) => void;
+  /** false oculta "Nueva semana" (usuarios sin DATA_WRITE) */
+  canWrite?: boolean;
   loading: boolean;
 }
 
@@ -207,7 +209,7 @@ function WeekCarousel({ sorted, selectedId, onSelect, loading }: CarouselProps) 
 
 // ── WeekNavigator ────────────────────────────────────────────────────────────
 
-export function WeekNavigator({ summaries, selectedId, onSelect, onCreateWeek, loading }: Props) {
+export function WeekNavigator({ summaries, selectedId, onSelect, onCreateWeek, loading, canWrite = true }: Props) {
   const sorted = [...summaries].sort((a, b) => b.weekStart.localeCompare(a.weekStart));
   const idx    = sorted.findIndex(s => s.id === selectedId);
   const current = sorted[idx];
@@ -239,6 +241,7 @@ export function WeekNavigator({ summaries, selectedId, onSelect, onCreateWeek, l
 
         {/* Left: create button */}
         <div>
+          {canWrite && (
           <motion.button
             whileHover={canCreate ? { scale: 1.02 } : {}}
             whileTap={canCreate ? { scale: 0.97 } : {}}
@@ -250,6 +253,7 @@ export function WeekNavigator({ summaries, selectedId, onSelect, onCreateWeek, l
             <FiPlus size={14} />
             Nueva semana
           </motion.button>
+          )}
         </div>
 
         {/* Center: Prev / hero week label / Next */}
@@ -262,7 +266,7 @@ export function WeekNavigator({ summaries, selectedId, onSelect, onCreateWeek, l
               <button
                 onClick={() => idx < sorted.length - 1 && onSelect(sorted[idx + 1].id)}
                 disabled={idx >= sorted.length - 1 || loading}
-                className="w-9 h-9 rounded-[12px] flex items-center justify-center transition-colors hover:bg-white/8 disabled:opacity-25 cursor-pointer"
+                className="w-9 h-9 rounded-[12px] flex items-center justify-center transition-colors hover:bg-[var(--s-subtle)] disabled:opacity-25 cursor-pointer"
               >
                 <FiChevronLeft size={18} />
               </button>
@@ -285,7 +289,7 @@ export function WeekNavigator({ summaries, selectedId, onSelect, onCreateWeek, l
               <button
                 onClick={() => idx > 0 && onSelect(sorted[idx - 1].id)}
                 disabled={idx <= 0 || loading}
-                className="w-9 h-9 rounded-[12px] flex items-center justify-center transition-colors hover:bg-white/8 disabled:opacity-25 cursor-pointer"
+                className="w-9 h-9 rounded-[12px] flex items-center justify-center transition-colors hover:bg-[var(--s-subtle)] disabled:opacity-25 cursor-pointer"
               >
                 <FiChevronRight size={18} />
               </button>

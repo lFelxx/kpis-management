@@ -9,19 +9,19 @@ import java.util.Map;
 
 public interface BudgetTemplateService {
 
-    BudgetTemplateResponse upload(InputStream excelFile, int year, int month);
+    BudgetTemplateResponse upload(Long storeId, InputStream excelFile, int year, int month);
 
-    BudgetTemplateResponse getByYearAndMonth(int year, int month);
+    BudgetTemplateResponse getByYearAndMonth(Long storeId, int year, int month);
 
-    BudgetTemplateResponse updateAdviserCount(int year, int month, LocalDate date, int adviserCount);
+    BudgetTemplateResponse updateAdviserCount(Long storeId, int year, int month, LocalDate date, int adviserCount);
 
-    void resetManualOverride(int year, int month, LocalDate date);
+    void resetManualOverride(Long storeId, int year, int month, LocalDate date);
 
-    double calculatePafUpToDate(int year, int month, LocalDate cutoffDate);
+    double calculatePafUpToDate(Long storeId, int year, int month, LocalDate cutoffDate);
 
-    Map<Long, Double> calculateGoalsUpToDatePerAdviser(int year, int month, LocalDate cutoffDate, List<Long> adviserIds);
+    Map<Long, Double> calculateGoalsUpToDatePerAdviser(Long storeId, int year, int month, LocalDate cutoffDate, List<Long> adviserIds);
 
-    Map<Long, Double> calculateFullMonthGoalsPerAdviser(int year, int month, List<Long> adviserIds);
+    Map<Long, Double> calculateFullMonthGoalsPerAdviser(Long storeId, int year, int month, List<Long> adviserIds);
 
-    BudgetTemplateResponse toggleAdviserExclusion(int year, int month, LocalDate date, Long adviserId);
+    BudgetTemplateResponse toggleAdviserExclusion(Long storeId, int year, int month, LocalDate date, Long adviserId);
 }

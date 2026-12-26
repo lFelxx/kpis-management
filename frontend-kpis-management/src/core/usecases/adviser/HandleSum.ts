@@ -18,14 +18,6 @@ export class HandleSumUseCase {
       throw new Error('El valor ingresado no es un número válido');
     }
 
-    /*
-    // Calcular nueva suma
-    const updatedAdviser: Adviser = {
-      ...adviser,
-      sales: adviser.sales + parsed,
-    };
-    */
-
     // Actualizar en backend
     await this.adviserRepository.addSale(adviser.id, value)
 

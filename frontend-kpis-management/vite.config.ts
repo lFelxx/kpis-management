@@ -19,12 +19,14 @@ export default defineConfig({
     globals:     true,
     environment: 'jsdom',
     setupFiles:  ['./src/test/setup.ts'],
-    include:     ['src/**/*.test.{ts,tsx}'],
+    include:     ['src/test/**/*.test.{ts,tsx}'],
     coverage: {
       provider:   'v8',
       reporter:   ['text', 'lcov'],
       include:    ['src/**/*.{ts,tsx}'],
-      exclude:    ['src/main.tsx', 'src/vite-env.d.ts', 'src/**/*.d.ts'],
+      exclude:    ['src/main.tsx', 'src/vite-env.d.ts', 'src/**/*.d.ts', 'src/test/**'],
+      // Umbral = cobertura medida (redondeada hacia abajo); subirlo al agregar tests
+      thresholds: { lines: 28, statements: 27 },
     },
   },
   build: {
@@ -39,8 +41,6 @@ export default defineConfig({
           vendor: ['react-router-dom', 'zustand'],
           // Librerías de gráficos
           charts: ['chart.js', 'react-chartjs-2'],
-          // Efectos de partículas pesados
-          tsparticles: ['@tsparticles/react', '@tsparticles/engine', '@tsparticles/slim'],
         },
       },
     },

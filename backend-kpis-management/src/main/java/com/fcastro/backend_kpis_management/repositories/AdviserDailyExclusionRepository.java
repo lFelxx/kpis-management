@@ -16,7 +16,7 @@ public interface AdviserDailyExclusionRepository extends JpaRepository<AdviserDa
     Optional<AdviserDailyExclusion> findByAdviserIdAndDate(Long adviserId, LocalDate date);
 
     @EntityGraph(attributePaths = "adviser")
-    List<AdviserDailyExclusion> findAllByDateBetween(LocalDate start, LocalDate end);
+    List<AdviserDailyExclusion> findAllByAdviserStoreIdAndDateBetween(Long storeId, LocalDate start, LocalDate end);
 
     @Query("SELECT e.date FROM AdviserDailyExclusion e WHERE e.adviser.id = :adviserId AND e.date BETWEEN :start AND :end")
     Set<LocalDate> findExcludedDatesByAdviserIdAndDateBetween(

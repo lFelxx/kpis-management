@@ -1,9 +1,14 @@
+import { AdminApiRepository } from "../../infrastructure/api/AdminApiRepository";
+import { ManageZonesUseCase, ManageStoresUseCase, ManageUsersUseCase, ManageCommissionUseCase } from "../usecases/admin/AdminUseCases";
 import { AdviserApiRepository } from "../../infrastructure/api/AdviserApiRepository";
 import { ScheduleApiRepository } from "../../infrastructure/api/ScheduleApiRepository";
 import { AppInfoApiRepository } from "../../infrastructure/api/AppInfoApiRepository";
 import { PredictionApiRepository } from "../../infrastructure/api/PredictionApiRepository";
 import { AdviserSalesReportApiRepository } from "../../infrastructure/api/AdviserSalesReportApiRepository";
 import { BudgetTemplateApiRepository } from "../../infrastructure/api/BudgetTemplateApiRepository";
+import { OverviewApiRepository } from "../../infrastructure/api/OverviewApiRepository";
+import { GetOverviewUseCase, ExportOverviewUseCase } from "../usecases/overview/OverviewUseCases";
+import { StoreApiRepository } from "../../infrastructure/api/StoreApiRepository";
 import { AuthApiRepositoryHttp } from "../../infrastructure/api/AuthApiRepositoryHttp";
 import { MonthlySummaryApiRepository } from "../../infrastructure/api/MonthlySummaryApiRepository";
 import { ToastNotificationService } from "../../infrastructure/services/ToastNotificationService";
@@ -21,6 +26,7 @@ import { UpdateGoalUseCase } from "../usecases/adviser/UpdateGoalUseCase";
 import { UpdateMonthlySalesUseCase } from "../usecases/adviser/UpdateMonthlySalesUseCase";
 import { UpdateAllGoalsUseCase } from "../usecases/adviser/UpdateAllGoalsUseCase";
 import { GetDashboardMetricsUseCase } from "../usecases/adviser/GetDashboardMetricsUseCase";
+import { GetDailyPulseUseCase } from "../usecases/metrics/GetDailyPulseUseCase";
 import { GetMonthlyCommissionsUseCase } from "../usecases/adviser/GetMonthlyCommissionsUseCase";
 import { GetStoreClosingUseCase } from "../usecases/prediction/GetStoreClosingUseCase";
 import { GetAdviserRiskUseCase } from "../usecases/prediction/GetAdviserRiskUseCase";
@@ -33,6 +39,7 @@ import { GetAdviserInsightUseCase } from "../usecases/prediction/GetAdviserInsig
 import { LoginUseCase } from "../usecases/auth/LoginUseCase";
 import { LogoutUseCase } from "../usecases/auth/LogoutUseCase";
 import { GetCurrentUserUseCase } from "../usecases/auth/GetCurrentUserUseCase";
+import { ChangePasswordUseCase } from "../usecases/auth/ChangePasswordUseCase";
 
 // Monthly summary use cases
 import { GetMonthlySummaryUseCase } from "../usecases/monthlySummary/GetMonthlySummaryUseCase";
@@ -71,12 +78,14 @@ export const updateGoalUseCase = new UpdateGoalUseCase(adviserRepository);
 export const updateMonthlySalesUseCase = new UpdateMonthlySalesUseCase(adviserRepository);
 export const updateAllGoalsUseCase = new UpdateAllGoalsUseCase(adviserRepository);
 export const getDashboardMetricsUseCase = new GetDashboardMetricsUseCase(adviserRepository);
+export const getDailyPulseUseCase = new GetDailyPulseUseCase(adviserRepository);
 export const getMonthlyCommissionsUseCase = new GetMonthlyCommissionsUseCase(adviserRepository);
 
 // ─── Auth use cases ──────────────────────────────────────────────────────────
 export const loginUseCase = new LoginUseCase(authRepository);
 export const logoutUseCase = new LogoutUseCase(authRepository);
 export const getCurrentUserUseCase = new GetCurrentUserUseCase(authRepository);
+export const changePasswordUseCase = new ChangePasswordUseCase(authRepository);
 
 // ─── Monthly summary use cases ───────────────────────────────────────────────
 export const getMonthlySummaryUseCase = new GetMonthlySummaryUseCase(monthlySummaryRepository);
@@ -101,7 +110,20 @@ export const uploadSalesReportUseCase = new UploadSalesReportUseCase(adviserSale
 export const getSalesReportUseCase = new GetSalesReportUseCase(adviserSalesReportRepository);
 
 // ─── Schedule repository ──────────────────────────────────────────────────────
+export const storeRepository = new StoreApiRepository(config.apiUrl);
 export const scheduleRepository = new ScheduleApiRepository(config.apiUrl);
 
 // ─── App info repository ──────────────────────────────────────────────────────
 export const appInfoRepository = new AppInfoApiRepository(config.apiUrl);
+
+// ─── Admin ────────────────────────────────────────────────────────────────────
+const adminRepository = new AdminApiRepository(config.apiUrl);
+export const manageZonesUseCase = new ManageZonesUseCase(adminRepository);
+export const manageStoresUseCase = new ManageStoresUseCase(adminRepository);
+export const manageUsersUseCase = new ManageUsersUseCase(adminRepository);
+export const manageCommissionUseCase = new ManageCommissionUseCase(adminRepository);
+
+// ─── Dashboard central ───────────────────────────────────────────────────────
+const overviewRepository = new OverviewApiRepository(config.apiUrl);
+export const getOverviewUseCase = new GetOverviewUseCase(overviewRepository);
+export const exportOverviewUseCase = new ExportOverviewUseCase(overviewRepository);

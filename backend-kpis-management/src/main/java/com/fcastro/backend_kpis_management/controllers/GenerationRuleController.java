@@ -5,7 +5,12 @@ import com.fcastro.backend_kpis_management.model.dto.schedule.GenerationRuleResp
 import com.fcastro.backend_kpis_management.model.entities.GenerationRule;
 import com.fcastro.backend_kpis_management.model.entities.ShiftTemplate;
 import com.fcastro.backend_kpis_management.repositories.GenerationRuleRepository;
-import com.fcastro.backend_kpis_management.repositories.ShiftTemplateRepository;
+import com.fcastro.backend_kpis_management.security.CurrentStore;
+import com.fcastro.backend_kpis_management.security.StoreAccessService;
+import com.fcastro.backend_kpis_management.services.ShiftTemplateService;
+import com.fcastro.backend_kpis_management.services.impl.UserDetailsImpl;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -21,21 +26,25 @@ import java.util.List;
 public class GenerationRuleController {
 
     private final GenerationRuleRepository ruleRepo;
-    private final ShiftTemplateRepository templateRepo;
+    private final ShiftTemplateService templateService;
+    private final StoreAccessService storeAccess;
 
     @GetMapping
-    public ResponseEntity<List<GenerationRuleResponse>> getAll() {
+    public ResponseEntity<List<GenerationRuleResponse>> getAll(@AuthenticationPrincipal UserDetailsImpl user,
+                                                         @CurrentStore Long storeId) {
+        storeAccess.requireStore(user, storeId);
         return ResponseEntity.ok(
-            ruleRepo.findAllByOrderBySortOrderAscIdAsc()
+            ruleRepo.findByShiftTemplateStoreIdOrderBySortOrderAscIdAsc(storeId)
                     .stream().map(this::toResponse).toList()
         );
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
-    public ResponseEntity<GenerationRuleResponse> create(@RequestBody GenerationRuleRequest req) {
-        ShiftTemplate template = templateRepo.findById(req.getShiftTemplateId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Template no encontrado"));
+    @PreAuthorize("hasAuthority('DATA_WRITE')")
+    public ResponseEntity<GenerationRuleResponse> create(@AuthenticationPrincipal UserDetailsImpl user, @CurrentStore Long storeId,
+                                                          @RequestBody GenerationRuleRequest req) {
+        storeAccess.requireWrite(user, storeId);
+        ShiftTemplate template = templateService.requireTemplate(storeId, req.getShiftTemplateId());
 
         GenerationRule rule = new GenerationRule();
         rule.setShiftTemplate(template);
@@ -47,15 +56,14 @@ public class GenerationRuleController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
-    public ResponseEntity<GenerationRuleResponse> update(@PathVariable Long id,
+    @PreAuthorize("hasAuthority('DATA_WRITE')")
+    public ResponseEntity<GenerationRuleResponse> update(@AuthenticationPrincipal UserDetailsImpl user, @CurrentStore Long storeId,
+                                                          @PathVariable Long id,
                                                           @RequestBody GenerationRuleRequest req) {
-        GenerationRule rule = ruleRepo.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Regla no encontrada"));
-
+        storeAccess.requireWrite(user, storeId);
+        GenerationRule rule = requireRule(storeId, id);
         if (req.getShiftTemplateId() != null) {
-            ShiftTemplate template = templateRepo.findById(req.getShiftTemplateId())
-                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Template no encontrado"));
+            ShiftTemplate template = templateService.requireTemplate(storeId, req.getShiftTemplateId());
             rule.setShiftTemplate(template);
         }
         if (req.getAdvisersPerDay() != null) rule.setAdvisersPerDay(req.getAdvisersPerDay());
@@ -66,10 +74,21 @@ public class GenerationRuleController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        ruleRepo.deleteById(id);
+    @PreAuthorize("hasAuthority('DATA_WRITE')")
+    public ResponseEntity<Void> delete(@AuthenticationPrincipal UserDetailsImpl user,
+                                       @CurrentStore Long storeId, @PathVariable Long id) {
+        storeAccess.requireWrite(user, storeId);
+        ruleRepo.delete(requireRule(storeId, id));
         return ResponseEntity.noContent().build();
+    }
+
+    private GenerationRule requireRule(Long storeId, Long id) {
+        GenerationRule rule = ruleRepo.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Regla no encontrada"));
+        if (!rule.getShiftTemplate().getStore().getId().equals(storeId)) {
+            throw new AccessDeniedException("La regla pertenece a otra tienda");
+        }
+        return rule;
     }
 
     private GenerationRuleResponse toResponse(GenerationRule r) {

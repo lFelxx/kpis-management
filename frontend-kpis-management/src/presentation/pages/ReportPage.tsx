@@ -10,6 +10,7 @@ import { toPng } from 'html-to-image';
 import { formatCurrency, getProgressColor } from '../lib/format';
 import { MONTH_NAMES } from '../lib/constants';
 import { CutoffDateSelector } from '../components/CutoffDateSelector';
+import { useStoreSelectionStore } from '../stores/store/useStoreSelectionStore';
 
 export const ReportPage = () => {
   const reportRef = useRef<HTMLDivElement>(null);
@@ -35,6 +36,8 @@ export const ReportPage = () => {
   const currentMonth = cutoff.getMonth() + 1;
   const monthLabel       = `${MONTH_NAMES[currentMonth]} ${currentYear}`;
   const currentDateLabel = `${cutoff.getDate()} de ${MONTH_NAMES[currentMonth]} de ${currentYear}`;
+  // La imagen descargada debe decir de qué tienda es (sin selector de tiendas no hay nombre que mostrar)
+  const storeName = useStoreSelectionStore((s) => s.stores.find((x) => x.id === s.storeId)?.name);
 
   useEffect(() => {
     fetchAdvisers(cutoffDate, true);
@@ -43,8 +46,8 @@ export const ReportPage = () => {
     window.scrollTo(0, 0);
   }, [fetchAdvisers, fetchMetrics, fetchReports, cutoffDate, currentYear, currentMonth]);
 
-  const formatAchievement = (value: number) =>
-    Number.isFinite(value) ? `${value.toFixed(1)}%` : '—';
+  // Sin ventas no hay mejor ni peor asesor: el "mejor" sería cualquiera con $0
+  const hasSales = (totalSales ?? 0) > 0;
 
   const handleDownloadImage = async () => {
     const node = reportRef.current;
@@ -121,7 +124,7 @@ export const ReportPage = () => {
   };
 
   const sortedAdvisers = useMemo(
-    () => [...advisers].sort((a, b) => (b.currentMonthSales ?? b.sales ?? 0) - (a.currentMonthSales ?? a.sales ?? 0)),
+    () => [...advisers].sort((a, b) => (b.currentMonthSales ?? 0) - (a.currentMonthSales ?? 0)),
     [advisers]
   );
 
@@ -150,7 +153,8 @@ export const ReportPage = () => {
 
   const formatCommissionRate = (pct: number) => `${pct}%`;
 
-  if (loading) {
+  // Solo la primera carga reemplaza la página; al volver o refrescar se muestran los datos que ya hay
+  if (loading && advisers.length === 0) {
     return (
       <div className="flex items-center justify-center min-h-[60vh] bg-background">
         <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary" />
@@ -214,7 +218,7 @@ export const ReportPage = () => {
           Reporte
         </span>
         <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-foreground tracking-tighter">
-          Reporte hasta la fecha
+          Reporte hasta la fecha{storeName && <span className="text-muted-foreground"> · {storeName}</span>}
         </h1>
         <p className="text-sm font-medium text-muted-foreground mt-1">
           {currentDateLabel} — PAF, ventas, cumplimiento y comisión por asesor.
@@ -384,77 +388,12 @@ export const ReportPage = () => {
         </motion.section>
       )}
 
-      {/* Mejor y peor asesor */}
+      {/* Mejor y peor asesor: sin ventas no hay ranking, pero las tarjetas conservan su lugar */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {bestAdviser && (
-          <motion.section
-            initial={{ opacity: 0, x: -12 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.2 }}
-            className="bg-card rounded-[2rem] p-6 border border-border shadow-lg dark:shadow-none"
-          >
-            <div className="flex items-center gap-3 mb-4">
-              <div className="p-2.5 rounded-xl bg-chart-1/20 flex items-center justify-center">
-                <FaTrophy className="w-5 h-5 text-chart-1" />
-              </div>
-              <h2 className="text-sm font-black text-foreground uppercase tracking-widest">
-                Mejor asesor
-              </h2>
-            </div>
-            <p className="text-xl font-black text-foreground mb-4">
-              {bestAdviser.adviserName}
-            </p>
-            <ul className="space-y-2 text-sm">
-              <li className="flex justify-between">
-                <span className="text-muted-foreground">Meta</span>
-                <span className="font-bold text-foreground">{formatCurrency(bestAdviser.totalGoal)}</span>
-              </li>
-              <li className="flex justify-between">
-                <span className="text-muted-foreground">Ventas</span>
-                <span className="font-bold text-foreground">{formatCurrency(bestAdviser.totalSales)}</span>
-              </li>
-              <li className="flex justify-between">
-                <span className="text-muted-foreground">Cumplimiento</span>
-                <span className="font-bold text-chart-1">{formatAchievement(Number(bestAdviser.goalAchievement))}</span>
-              </li>
-            </ul>
-          </motion.section>
-        )}
-
-        {worstAdviser && (
-          <motion.section
-            initial={{ opacity: 0, x: 12 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.2 }}
-            className="bg-card rounded-[2rem] p-6 border border-border shadow-lg dark:shadow-none"
-          >
-            <div className="flex items-center gap-3 mb-4">
-              <div className="p-2.5 rounded-xl bg-orange-500/20 flex items-center justify-center">
-                <FaUserMinus className="w-5 h-5 text-orange-600 dark:text-orange-400" />
-              </div>
-              <h2 className="text-sm font-black text-foreground uppercase tracking-widest">
-                Plan hermano
-              </h2>
-            </div>
-            <p className="text-xl font-black text-foreground mb-4">
-              {worstAdviser.adviserName}
-            </p>
-            <ul className="space-y-2 text-sm">
-              <li className="flex justify-between">
-                <span className="text-muted-foreground">Meta</span>
-                <span className="font-bold text-foreground">{formatCurrency(worstAdviser.totalGoal)}</span>
-              </li>
-              <li className="flex justify-between">
-                <span className="text-muted-foreground">Ventas</span>
-                <span className="font-bold text-foreground">{formatCurrency(worstAdviser.totalSales)}</span>
-              </li>
-              <li className="flex justify-between">
-                <span className="text-muted-foreground">Cumplimiento</span>
-                <span className="font-bold text-orange-600 dark:text-orange-400">{formatAchievement(Number(worstAdviser.goalAchievement))}</span>
-              </li>
-            </ul>
-          </motion.section>
-        )}
+        <AdviserHighlight title="Mejor asesor" icon={FaTrophy} tone="best" from={-12}
+          adviser={hasSales ? bestAdviser : null} emptyText="Aún no hay ventas este mes" />
+        <AdviserHighlight title="Plan hermano" icon={FaUserMinus} tone="worst" from={12}
+          adviser={hasSales ? worstAdviser : null} emptyText="Aparecerá cuando haya ventas para comparar" />
       </div>
 
       {/* Tabla por asesor */}
@@ -499,7 +438,7 @@ export const ReportPage = () => {
             </thead>
             <tbody>
               {sortedAdvisers.map((adviser) => {
-                const sales       = adviser.currentMonthSales ?? adviser.sales ?? 0;
+                const sales       = adviser.currentMonthSales ?? 0;
                 const goal        = adviser.goalValue ?? 0;
                 const achievement = goal > 0 ? (sales / goal) * 100 : 0;
                 const commission  = adviser.commission ?? 0;
@@ -565,3 +504,56 @@ export const ReportPage = () => {
     </div>
   );
 };
+
+interface HighlightAdviser { adviserName: string; totalGoal: number; totalSales: number; goalAchievement: number | string }
+
+const TONE = {
+  best: { icon: 'bg-chart-1/20 text-chart-1', value: 'text-chart-1' },
+  worst: { icon: 'bg-orange-500/20 text-orange-600 dark:text-orange-400', value: 'text-orange-600 dark:text-orange-400' },
+};
+
+function AdviserHighlight({ title, icon: Icon, tone, from, adviser, emptyText }: {
+  title: string; icon: React.ComponentType<{ className?: string }>; tone: keyof typeof TONE; from: number;
+  adviser: HighlightAdviser | null; emptyText: string;
+}) {
+  return (
+    <motion.section
+      initial={{ opacity: 0, x: from }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ delay: 0.2 }}
+      className="bg-card rounded-[2rem] p-6 border border-border shadow-lg dark:shadow-none"
+    >
+      <div className="flex items-center gap-3 mb-4">
+        <div className={`p-2.5 rounded-xl flex items-center justify-center ${TONE[tone].icon}`}>
+          <Icon className="w-5 h-5" />
+        </div>
+        <h2 className="text-sm font-black text-foreground uppercase tracking-widest">{title}</h2>
+      </div>
+      {adviser ? (
+        <>
+          <p className="text-xl font-black text-foreground mb-4">{adviser.adviserName}</p>
+          <ul className="space-y-2 text-sm">
+            <li className="flex justify-between">
+              <span className="text-muted-foreground">Meta</span>
+              <span className="font-bold text-foreground">{formatCurrency(adviser.totalGoal)}</span>
+            </li>
+            <li className="flex justify-between">
+              <span className="text-muted-foreground">Ventas</span>
+              <span className="font-bold text-foreground">{formatCurrency(adviser.totalSales)}</span>
+            </li>
+            <li className="flex justify-between">
+              <span className="text-muted-foreground">Cumplimiento</span>
+              <span className={`font-bold ${TONE[tone].value}`}>{formatAchievement(Number(adviser.goalAchievement))}</span>
+            </li>
+          </ul>
+        </>
+      ) : (
+        <p className="py-6 text-sm font-semibold text-muted-foreground">{emptyText}</p>
+      )}
+    </motion.section>
+  );
+}
+
+function formatAchievement(value: number) {
+  return Number.isFinite(value) ? `${value.toFixed(1)}%` : '—';
+}

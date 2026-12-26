@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FiPlus, FiTrash2, FiEdit2, FiCheck, FiX } from 'react-icons/fi';
 import { ShiftTemplate } from '../../../core/domain/Schedule/ShiftTemplate';
@@ -53,13 +53,11 @@ interface Props {
 }
 
 export function ShiftBrushBar({ activeBrushId, onSelectBrush, showShiftNames, onToggleShiftNames }: Props) {
-  const { templates, loading, saving, fetchAll, create, update, remove } = useShiftTemplateStore();
+  const { templates, loading, saving, create, update, remove } = useShiftTemplateStore();
 
   const [showCreate, setShowCreate] = useState(false);
   const [editingId, setEditingId]   = useState<number | null>(null);
   const [form, setForm]             = useState<EditState>(EMPTY_EDIT);
-
-  useEffect(() => { fetchAll(); }, []);
 
   const hasNoHours = (f: EditState) => f.isRest || f.noHours;
 
@@ -250,7 +248,7 @@ export function ShiftBrushBar({ activeBrushId, onSelectBrush, showShiftNames, on
                   <input
                     value={form.name}
                     onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
-                    onKeyDown={e => { if (e.key === 'Enter') editingId ? handleUpdate() : handleCreate(); }}
+                    onKeyDown={e => { if (e.key === 'Enter') { if (editingId) handleUpdate(); else handleCreate(); } }}
                     placeholder="Ej. Apertura…"
                     autoFocus
                     className="rounded-xl border px-3.5 py-2.5 text-[13px] font-semibold focus:outline-none transition-all"

@@ -12,6 +12,9 @@ import java.util.Optional;
 public interface AdviserSalesReportRepository extends JpaRepository<AdviserSalesReport, Long> {
     Optional<AdviserSalesReport> findByAdviserIdAndYearAndMonth(Long adviserId, int year, int month);
 
-    @Query("SELECT r FROM AdviserSalesReport r WHERE r.year = :year AND r.month = :month AND r.adviser.teamRole NOT IN :excludedRoles")
-    List<AdviserSalesReport> findByYearAndMonthExcludingRoles(@Param("year") int year, @Param("month") int month, @Param("excludedRoles") List<TeamRole> excludedRoles);
+    boolean existsByAdviserStoreIdAndYearAndMonth(Long storeId, int year, int month);
+
+    @Query("SELECT r FROM AdviserSalesReport r WHERE r.adviser.store.id = :storeId AND r.year = :year AND r.month = :month AND r.adviser.teamRole NOT IN :excludedRoles")
+    List<AdviserSalesReport> findByStoreAndYearAndMonthExcludingRoles(@Param("storeId") Long storeId, @Param("year") int year, @Param("month") int month, @Param("excludedRoles") List<TeamRole> excludedRoles);
+
 }

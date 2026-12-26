@@ -2,7 +2,7 @@ import { Dialog, DialogPanel, DialogTitle, Transition } from "@headlessui/react"
 import { useAdviserUI } from "../../../hooks/useAdviserUI";
 import { Fragment, useState, useEffect } from 'react';
 import { formatCurrency } from '../../../lib/format';
-import { XMarkIcon } from "@heroicons/react/24/outline";
+import { HiOutlineXMark } from "react-icons/hi2";
 
 export const SumSalesModal = () => {
     const {
@@ -66,7 +66,7 @@ export const SumSalesModal = () => {
                     onClick={closeSumModal}
                     className="rounded-full p-2 bg-muted hover:bg-muted/80 transition"
                   >
-                    <XMarkIcon className="h-6 w-6 text-muted-foreground" />
+                    <HiOutlineXMark className="h-6 w-6 text-muted-foreground" />
                   </button>
                 </div>
 

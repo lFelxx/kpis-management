@@ -1,8 +1,11 @@
 package com.fcastro.backend_kpis_management.model.entities;
 
+import com.fcastro.backend_kpis_management.model.enums.AdviserStatus;
 import com.fcastro.backend_kpis_management.model.enums.TeamRole;
 import jakarta.persistence.*;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.ToString;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,8 +25,16 @@ public class Adviser {
     @Column(nullable = false)
     private String lastname;
 
-    @Column
-    private Boolean active;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private AdviserStatus status = AdviserStatus.ACTIVE;
+
+    /** El asesor nunca cambia de tienda. */
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "store_id", nullable = false)
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private Store store;
 
     @Column(name = "upt")
     private Double upt;

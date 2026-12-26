@@ -1,29 +1,33 @@
 package com.fcastro.backend_kpis_management.services;
 
 import com.fcastro.backend_kpis_management.model.dto.schedule.*;
+import com.fcastro.backend_kpis_management.model.entities.WeeklySchedule;
 
 import java.time.LocalDate;
 import java.util.List;
 
 public interface ScheduleService {
 
-    WeeklyScheduleResponse create(LocalDate weekStart);
+    WeeklyScheduleResponse create(Long storeId, LocalDate weekStart);
 
-    WeeklyScheduleResponse getById(Long id);
+    WeeklyScheduleResponse getById(Long storeId, Long id);
 
-    List<WeeklyScheduleSummary> getAll();
+    List<WeeklyScheduleSummary> getAll(Long storeId);
 
-    WeeklyScheduleResponse updateSlot(Long slotId, ScheduleSlotUpdateRequest request);
+    WeeklyScheduleResponse updateSlot(Long storeId, Long slotId, ScheduleSlotUpdateRequest request);
 
-    WeeklyScheduleResponse publish(Long id);
+    WeeklyScheduleResponse publish(Long storeId, Long id);
 
-    WeeklyScheduleResponse unpublish(Long id);
+    WeeklyScheduleResponse unpublish(Long storeId, Long id);
 
-    ScheduleConfigResponse getConfig();
+    ScheduleConfigResponse getConfig(Long storeId);
 
-    ScheduleConfigResponse saveConfig(ScheduleConfigRequest request);
+    ScheduleConfigResponse saveConfig(Long storeId, ScheduleConfigRequest request);
 
-    WeeklyScheduleResponse clearSlots(Long id);
+    WeeklyScheduleResponse clearSlots(Long storeId, Long id);
 
-    void reorderTeam(List<Long> adviserIds);
+    void reorderTeam(Long storeId, List<Long> adviserIds);
+
+    /** Horario de la tienda: 404 si no existe, 403 si es de otra tienda. */
+    WeeklySchedule requireSchedule(Long storeId, Long id);
 }

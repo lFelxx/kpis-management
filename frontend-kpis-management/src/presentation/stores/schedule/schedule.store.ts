@@ -27,7 +27,7 @@ interface ScheduleActions {
   fetchConfig(): Promise<void>;
   saveConfig(cfg: Partial<ScheduleConfig>): Promise<void>;
   clearSlots(id: number): Promise<void>;
-  exportExcel(id: number, filename: string): Promise<void>;
+  exportExcel(id: number, fallbackFilename: string): Promise<void>;
   reorderTeam(adviserIds: number[]): Promise<void>;
   clearCurrent(): void;
 }
@@ -172,13 +172,13 @@ export const useScheduleStore = create<ScheduleState & ScheduleActions>((set) =>
     }
   },
 
-  exportExcel: async (id, filename) => {
+  exportExcel: async (id, fallbackFilename) => {
     try {
-      const blob = await scheduleRepository.exportExcel(id);
+      const { blob, filename } = await scheduleRepository.exportExcel(id);
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = filename;
+      link.download = filename ?? fallbackFilename;
       document.body.appendChild(link);
       link.click();
       link.remove();

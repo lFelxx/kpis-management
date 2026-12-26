@@ -70,7 +70,7 @@ export const usePredictionStore = create<PredictionStore>((set) => ({
   adviserDetail: emptyAdviserDetail,
 
   fetchStoreClosing: async (year, month) => {
-    set({ loading: true, error: null });
+    set({ storeClosing: null, loading: true, error: null });
     try {
       const data = await getStoreClosingUseCase.execute(year, month);
       set({ storeClosing: data, loading: false });

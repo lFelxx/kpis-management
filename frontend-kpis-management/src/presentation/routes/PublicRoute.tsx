@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../hooks/useAuth"
 import { Navigate, Outlet } from "react-router-dom";
+import { homePath } from "../../core/domain/auth/roles";
+import { useAuthStore } from "../stores/auth/auth.store";
 
 export const PublicRoute = () => {
   const { checkAuth } = useAuth();
@@ -24,7 +26,7 @@ export const PublicRoute = () => {
     );
   }
 
-  if (isAuthenticated) return <Navigate to="/dashboard" replace />;
+  if (isAuthenticated) return <Navigate to={homePath(useAuthStore.getState().user?.role)} replace />;
 
   return <Outlet />;
 }

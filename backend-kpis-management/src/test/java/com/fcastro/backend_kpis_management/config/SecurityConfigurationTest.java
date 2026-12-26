@@ -7,8 +7,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.util.Set;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,23 +15,26 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fcastro.backend_kpis_management.model.entities.Role;
 import com.fcastro.backend_kpis_management.model.entities.User;
-import com.fcastro.backend_kpis_management.model.enums.ERole;
-import com.fcastro.backend_kpis_management.repositories.RoleRepository;
+import com.fcastro.backend_kpis_management.model.enums.Role;
 import com.fcastro.backend_kpis_management.repositories.UserRepository;
 
 /**
  * Fija el control de acceso de la API (fase F0 de la auditoría):
- * nada de negocio es público, ROLE_USER solo lee, y los errores llevan su código HTTP real.
+ * nada de negocio es público, NATIONAL_MANAGER solo lee, y los errores llevan su código HTTP real.
+ * Spring Security trabaja con permisos (§6.2), nunca con roles.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
+@Transactional
+@Sql("/fixtures/tienda.sql") // los endpoints de asesores/metas/ventas exigen una tienda (T14)
 class SecurityConfigurationTest {
 
     private static final String READER = "lector";
@@ -42,19 +43,17 @@ class SecurityConfigurationTest {
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
     @Autowired UserRepository userRepository;
-    @Autowired RoleRepository roleRepository;
     @Autowired PasswordEncoder passwordEncoder;
 
     @BeforeEach
     void createReadOnlyUser() {
         if (userRepository.existsByUsername(READER)) return;
-        Role roleUser = roleRepository.findByName(ERole.ROLE_USER).orElseThrow();
         User user = new User();
         user.setUsername(READER);
         user.setEmail("lector@test.com");
         user.setPassword(passwordEncoder.encode(PASSWORD));
         user.setActive(true);
-        user.setRoles(Set.of(roleUser));
+        user.setRole(Role.NATIONAL_MANAGER);
         userRepository.save(user);
     }
 
@@ -110,24 +109,33 @@ class SecurityConfigurationTest {
                         .content("{\"adviserId\":1,\"amount\":100,\"saleDate\":\"2026-01-10\"}"))
                 .andExpect(status().isForbidden());
 
-        mvc.perform(post("/api/auth/register").header("Authorization", bearer(token))
+        mvc.perform(post("/api/admin/users").header("Authorization", bearer(token))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"username\":\"otro\",\"email\":\"otro@test.com\",\"password\":\"secreto1\"}"))
+                        .content("{\"username\":\"otro\",\"email\":\"otro@test.com\",\"password\":\"secreto1\",\"role\":\"STORE_ADMIN\",\"storeId\":1}"))
+                .andExpect(status().isForbidden());
+
+        mvc.perform(get("/api/admin/stores").header("Authorization", bearer(token)))
                 .andExpect(status().isForbidden());
     }
 
     @Test
-    void registro_porAdmin_creaUsuarioSoloLector() throws Exception {
-        String token = login("admin", "admin123");
+    void login_devuelveRolYPermisos_yElJwtLosLleva() throws Exception {
+        String body = mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"" + READER + "\",\"password\":\"" + PASSWORD + "\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.role").value("NATIONAL_MANAGER"))
+                .andExpect(jsonPath("$.permissions").value(org.hamcrest.Matchers.contains(
+                        "DATA_READ", "REPORTS_EXPORT", "VIEW_ALL_STORES", "STORES_VIEW")))
+                .andReturn().getResponse().getContentAsString();
 
-        mvc.perform(post("/api/auth/register").header("Authorization", bearer(token))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"username\":\"nuevo\",\"email\":\"nuevo@test.com\",\"password\":\"secreto1\"}"))
-                .andExpect(status().isOk());
-
-        User created = userRepository.findByUsername("nuevo").orElseThrow();
-        assertThat(created.getRoles()).extracting(Role::getName).containsExactly(ERole.ROLE_USER);
+        String payload = json.readTree(body).get("jwt").asText().split("\\.")[1];
+        JsonNode claims = json.readTree(java.util.Base64.getUrlDecoder().decode(payload));
+        assertThat(claims.get("role").asText()).isEqualTo("NATIONAL_MANAGER");
+        assertThat(claims.get("userId").asLong()).isEqualTo(userRepository.findByUsername(READER).orElseThrow().getId());
+        assertThat(claims.get("permissions")).extracting(JsonNode::asText)
+                .containsExactly("DATA_READ", "REPORTS_EXPORT", "VIEW_ALL_STORES", "STORES_VIEW");
     }
+
 
     // ─── Códigos de error ────────────────────────────────────────────────────
 
@@ -135,6 +143,21 @@ class SecurityConfigurationTest {
     void recursoInexistente_devuelve404_noError500() throws Exception {
         String token = login(READER, PASSWORD);
         mvc.perform(get("/api/v1/budget-template/1999/1").header("Authorization", bearer(token)))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void asesorInexistente_devuelve404_enLecturaYEscritura() throws Exception {
+        String token = login("admin", "admin123");
+        mvc.perform(get("/api/advisers/999999").header("Authorization", bearer(token)))
+                .andExpect(status().isNotFound());
+        mvc.perform(put("/api/goals/999999").header("Authorization", bearer(token))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"goal\":100,\"year\":2026,\"month\":1}"))
+                .andExpect(status().isNotFound());
+        mvc.perform(post("/api/sales/add").header("Authorization", bearer(token))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"adviserId\":999999,\"amount\":100,\"saleDate\":\"2026-01-10\"}"))
                 .andExpect(status().isNotFound());
     }
 

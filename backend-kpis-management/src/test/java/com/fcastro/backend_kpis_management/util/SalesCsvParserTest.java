@@ -105,10 +105,10 @@ class SalesCsvParserTest {
     @Test
     void wordSubsetMatch_nombresParciales_debenCoincidir() {
         // Simula el matching: palabras del asesor en BD ⊆ palabras del CSV
-        assertWordSubset("VALENTINA VALERO",          "VALENTINA VALERO GALVIS");
-        assertWordSubset("NEIRY CANO",                "NEIRY JOMARA CANO VALENCIA");
-        assertWordSubset("DANIEL CASTILLO",           "DANIEL FELIPE GARCIA CASTILLO");
-        assertWordSubset("DARWIN LOPEZ",              "DARWIN STIVEN LOPEZ SUAREZ");
+        assertWordSubset("ANA PEREZ",                 "ANA MARIA PEREZ GOMEZ");
+        assertWordSubset("LUIS TORRES",               "LUIS ENRIQUE TORRES RIOS");
+        assertWordSubset("JUAN MORA",                 "JUAN CARLOS DIAZ MORA");
+        assertWordSubset("SARA RUIZ",                 "SARA LUCIA RUIZ ORTEGA");
     }
 
     private void assertWordSubset(String dbName, String csvName) {
@@ -142,7 +142,34 @@ class SalesCsvParserTest {
         }));
     }
 
+    // ─── Devoluciones y codificación (archivo real del POS: Latin-1) ─────────
+
+    @Test
+    void parse_archivoLatin1_conservaLaEnie() {
+        List<CsvRow> rows = parse("sales_report_returns_test.csv");
+        assertThat(rows.get(0).vendor()).isEqualTo("CARLOS PEÑA RUIZ");
+    }
+
+    @Test
+    void parse_notaCredito_quedaMarcadaYConCantidadNegativa() {
+        List<CsvRow> rows = parse("sales_report_returns_test.csv");
+        assertThat(rows.get(0).creditNote()).isFalse();
+        assertThat(rows.get(0).qty()).isEqualTo(2);
+        assertThat(rows.get(3).creditNote()).isTrue();
+        assertThat(rows.get(3).qty()).isEqualTo(-1);
+        assertThat(rows.get(3).netAmount()).isEqualTo(-100.0);
+    }
+
     // ─── Helpers ────────────────────────────────────────────────────────────
+
+    private List<CsvRow> parse(String resource) {
+        try (InputStream is = getClass().getClassLoader().getResourceAsStream(resource)) {
+            assertThat(is).withFailMessage("Archivo de prueba no encontrado: " + resource).isNotNull();
+            return parser.parse(is);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
 
     private List<CsvRow> juanJunioRows() {
         return parseTestFile().stream()

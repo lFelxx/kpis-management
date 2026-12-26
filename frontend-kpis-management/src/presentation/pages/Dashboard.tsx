@@ -10,6 +10,7 @@ import { DashboardCardSkeleton, AdviserTableSkeleton } from '../components/skele
 import { CutoffDateSelector } from '../components/CutoffDateSelector';
 import { useStoreClosing } from '../hooks/useStoreClosing';
 import { AiInsightBanner } from '../components/prediction/AiInsightBanner';
+import { StreakStrip } from '../components/dashboard/StreakStrip';
 import {
   FaChartLine,
   FaBullseye,
@@ -97,7 +98,7 @@ export const Dashboard = () => {
       icon: FaTrophy,
       title: "Asesor con Mejor UPT",
       value: bestUptAdviser ? bestUptAdviser.adviserName : "--",
-      description: bestUptAdviser ? `UPT: ${bestUptAdviser.upt}` : "Asigna UPT a los asesores para ver el ranking",
+      description: bestUptAdviser ? `UPT: ${Number(bestUptAdviser.upt).toFixed(2)}` : "Asigna UPT a los asesores para ver el ranking",
       color: "bg-amber-500",
     },
     {
@@ -117,8 +118,9 @@ export const Dashboard = () => {
     {
       icon: FaUserPlus,
       title: "Líder de Ventas",
-      value: bestAdviser ? bestAdviser.adviserName : "Cargando...",
-      description: bestAdviser ? `Liderando con ${formatCurrency(bestAdviser.totalSales)}` : "Analizando...",
+      // Con $0 no hay líder: cualquiera "lideraría"
+      value: bestAdviser && bestAdviser.totalSales > 0 ? bestAdviser.adviserName : "—",
+      description: bestAdviser && bestAdviser.totalSales > 0 ? `Liderando con ${formatCurrency(bestAdviser.totalSales)}` : "Aún no hay ventas este mes",
       color: "bg-indigo-500",
     },
   ];
@@ -154,6 +156,8 @@ export const Dashboard = () => {
             Métricas de rendimiento en tiempo real para la gestión estratégica del equipo.
           </p>
         </header>
+
+        <StreakStrip cutoffDate={cutoffDate} />
 
         {bannerReady && (
           <AiInsightBanner

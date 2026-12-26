@@ -7,7 +7,7 @@ import { getMonthlyCommissionsUseCase } from '../../core/instances/instances';
 import { WeeklyComparisonChart } from '../components/adviser/sections/WeeklyComparisonChart';
 import { EarningsGrowthChart } from '../components/adviser/sections/EarningsGrowthChart';
 import { MonthlySummary } from '../../core/domain/Adviser/Adviser';
-import { ChevronLeft, TrendingUp } from 'lucide-react';
+import { LuChevronLeft, LuTrendingUp } from 'react-icons/lu';
 import { motion } from 'framer-motion';
 
 import { EMERALD, CYAN } from '../lib/colors';
@@ -137,7 +137,7 @@ export const AdviserDetailPage = () => {
                 border: '1px solid var(--b-subtle)',
               }}
             >
-              <ChevronLeft className="w-6 h-6 group-hover:-translate-x-1 transition-all" style={{ color: 'var(--t-muted)' }} />
+              <LuChevronLeft className="w-6 h-6 group-hover:-translate-x-1 transition-all" style={{ color: 'var(--t-muted)' }} />
             </button>
             <div className="flex items-center gap-4">
               <div
@@ -199,7 +199,7 @@ export const AdviserDetailPage = () => {
                 border: `1px solid ${CYAN}25`,
               }}
             >
-              <TrendingUp className="w-8 h-8" style={{ color: CYAN }} />
+              <LuTrendingUp className="w-8 h-8" style={{ color: CYAN }} />
             </div>
             <div className="text-left">
               <p className="text-[10px] font-black uppercase tracking-[0.2em] mb-1"

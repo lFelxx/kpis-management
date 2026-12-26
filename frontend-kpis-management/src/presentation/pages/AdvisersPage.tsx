@@ -38,7 +38,7 @@ export const AdvisersPage: React.FC = () => {
 
   const sortedAdvisers = useMemo(() => {
     return [...advisers]
-      .sort((a, b) => b.sales - a.sales)
+      .sort((a, b) => (b.currentMonthSales ?? 0) - (a.currentMonthSales ?? 0))
       .map((a) => {
         const csvUpt = uptByAdviserId.get(Number(a.id));
         return csvUpt != null ? { ...a, upt: String(csvUpt) } : a;
@@ -49,7 +49,6 @@ export const AdvisersPage: React.FC = () => {
     id: bestAdviser.adviserId.toString(),
     name: bestAdviser.adviserName.split(' ')[0] || bestAdviser.adviserName,
     lastName: bestAdviser.adviserName.split(' ').slice(1).join(' ') || '',
-    sales: bestAdviser.totalSales,
     goalValue: bestAdviser.totalGoal,
     active: true,
     teamRole: 'ADVISER' as const,
@@ -65,7 +64,6 @@ export const AdvisersPage: React.FC = () => {
     id: worstAdviser.adviserId.toString(),
     name: worstAdviser.adviserName.split(' ')[0] || worstAdviser.adviserName,
     lastName: worstAdviser.adviserName.split(' ').slice(1).join(' ') || '',
-    sales: worstAdviser.totalSales,
     goalValue: worstAdviser.totalGoal,
     active: true,
     teamRole: 'ADVISER' as const,
@@ -98,7 +96,8 @@ export const AdvisersPage: React.FC = () => {
     );
   }
 
-  if (loading) {
+  // Solo la primera carga reemplaza la página; al volver o refrescar se muestran los datos que ya hay
+  if (loading && advisers.length === 0) {
     return (
       <div className="p-6 bg-background min-h-screen space-y-8">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">

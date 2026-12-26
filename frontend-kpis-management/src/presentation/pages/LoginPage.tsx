@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { AuthCredentials } from "../../core/domain/auth/AuthCredentials";
 import { useAuth } from "../hooks/useAuth";
 import { useNavigate } from "react-router-dom";
+import { homePath } from '../../core/domain/auth/roles';
 import { StarField } from "@/presentation/components/ui/star-field";
 
 /* ── Iconos inline — sin dependencia externa ── */
@@ -36,7 +37,7 @@ export const LoginPage = () => {
     setErrorMsg("");
     const user = await login(new AuthCredentials(username, password));
     if (user) {
-      navigate("/dashboard");
+      navigate(homePath(user.role));
     } else {
       setErrorMsg("Credenciales incorrectas. Intenta de nuevo.");
     }

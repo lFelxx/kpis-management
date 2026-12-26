@@ -65,7 +65,7 @@ export function DaySlotEditor({ slot, isPublished, onClose, onSave, saving }: Pr
                 </p>
                 <h3 className="text-sm font-bold" style={{ color: 'var(--t-primary)' }}>{slot.adviserName}</h3>
               </div>
-              <button onClick={onClose} className="p-1.5 rounded-xl hover:bg-white/8 cursor-pointer transition-colors">
+              <button onClick={onClose} className="p-1.5 rounded-xl hover:bg-[var(--s-subtle)] cursor-pointer transition-colors">
                 <FiX size={16} />
               </button>
             </div>

@@ -6,6 +6,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.Optional;
 
 public interface BudgetTemplateRepository extends JpaRepository<BudgetTemplate, Long> {
-    Optional<BudgetTemplate> findByYearAndMonth(int year, int month);
-    boolean existsByYearAndMonth(int year, int month);
+    Optional<BudgetTemplate> findByStoreIdAndYearAndMonth(Long storeId, int year, int month);
+    boolean existsByStoreIdAndYearAndMonth(Long storeId, int year, int month);
 }

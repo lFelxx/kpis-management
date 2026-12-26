@@ -17,12 +17,13 @@ public interface AdviserMapper {
     
     @Mapping(source = "lastname", target = "lastName")
     @Mapping(source = "restDay", target = "restDay")
-    @Mapping(target = "sales", expression ="java(calculateTotalSales(adviser))")
     @Mapping(target = "goalValue", expression = "java(getCurrentGoal(adviser))")
     @Mapping(target = "currentMonthSales", ignore = true)
     @Mapping(target = "commission", ignore = true)
     @Mapping(target = "commissionRatePercent", ignore = true)
     @Mapping(target = "fullMonthGoal", ignore = true)
+    // El frontend lee `active` hasta F5: se deriva del estado
+    @Mapping(target = "active", expression = "java(adviser.getStatus() == com.fcastro.backend_kpis_management.model.enums.AdviserStatus.ACTIVE)")
     AdviserResponse tResponse(Adviser adviser);
 
     @Mapping(source = "lastName", target = "lastname")
@@ -34,6 +35,8 @@ public interface AdviserMapper {
     @Mapping(target = "weeklySalesComparisons", ignore = true)
     @Mapping(target = "salesReports", ignore = true)
     @Mapping(target = "id", ignore = true)
+    @Mapping(target = "store", ignore = true)
+    @Mapping(target = "status", expression = "java(com.fcastro.backend_kpis_management.model.enums.AdviserStatus.fromActive(request.getActive()))")
     Adviser toEntity(com.fcastro.backend_kpis_management.model.dto.adviser.AdviserRequest request);
 
     List<AdviserResponse> toResponseList(List<Adviser> advisers);
@@ -43,13 +46,6 @@ public interface AdviserMapper {
     List<MonthlySummaryDTO> toMonthlySummaryDTOList(List<MonthlySummary> summary);
 
     // metodos para logica personalizada
-    default Double calculateTotalSales(Adviser adviser) {
-        if (adviser.getSales() == null)  return 0.0;
-        return adviser.getSales().stream()
-            .mapToDouble(sale -> sale.getAmount())
-            .sum();
-    }
-
     default Double getCurrentGoal(Adviser adviser){
         if(adviser.getGoals() == null) return 0.0;
         return adviser.getGoals().stream()

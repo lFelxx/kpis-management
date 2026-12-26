@@ -5,6 +5,6 @@ import com.fcastro.backend_kpis_management.model.dto.salesReport.SalesReportPage
 import org.springframework.web.multipart.MultipartFile;
 
 public interface AdviserSalesReportService {
-    CsvUploadResponse processCsvReport(MultipartFile file);
-    SalesReportPageResponse getByYearAndMonth(int year, int month);
+    CsvUploadResponse processCsvReport(Long storeId, MultipartFile file);
+    SalesReportPageResponse getByYearAndMonth(Long storeId, int year, int month);
 }

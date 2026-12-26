@@ -1,0 +1,1023 @@
+{
+  "adviser_id" : 1,
+  "adviser_name" : "ASESOR01 TEST",
+  "current_year" : 2026,
+  "current_month" : 11,
+  "current_day" : 20,
+  "days_in_month" : 30,
+  "current_sales" : 4.9407775E7,
+  "full_month_goal" : 1.0640571428571428E8,
+  "daily_sales" : [ {
+    "date" : "2026-11-20",
+    "amount" : 3250756.0,
+    "budget_weight" : 0.0
+  }, {
+    "date" : "2026-11-18",
+    "amount" : 1243193.0,
+    "budget_weight" : 0.0
+  }, {
+    "date" : "2026-11-16",
+    "amount" : 5362949.0,
+    "budget_weight" : 0.0
+  }, {
+    "date" : "2026-11-15",
+    "amount" : 4112647.0,
+    "budget_weight" : 0.0
+  }, {
+    "date" : "2026-11-14",
+    "amount" : 3636806.0,
+    "budget_weight" : 0.0
+  }, {
+    "date" : "2026-11-13",
+    "amount" : 1964235.0,
+    "budget_weight" : 0.0
+  }, {
+    "date" : "2026-11-12",
+    "amount" : 3091512.0,
+    "budget_weight" : 0.0
+  }, {
+    "date" : "2026-11-11",
+    "amount" : 3981596.0,
+    "budget_weight" : 0.0
+  }, {
+    "date" : "2026-11-10",
+    "amount" : 0.0,
+    "budget_weight" : 0.0
+  }, {
+    "date" : "2026-11-09",
+    "amount" : 3460756.0,
+    "budget_weight" : 0.0
+  }, {
+    "date" : "2026-11-08",
+    "amount" : 3432042.0,
+    "budget_weight" : 0.0
+  }, {
+    "date" : "2026-11-07",
+    "amount" : 3552689.0,
+    "budget_weight" : 0.0
+  }, {
+    "date" : "2026-11-06",
+    "amount" : 1201092.0,
+    "budget_weight" : 0.0
+  }, {
+    "date" : "2026-11-05",
+    "amount" : 881848.0,
+    "budget_weight" : 0.0
+  }, {
+    "date" : "2026-11-04",
+    "amount" : 3280949.0,
+    "budget_weight" : 0.0
+  }, {
+    "date" : "2026-11-02",
+    "amount" : 4367731.0,
+    "budget_weight" : 0.0
+  }, {
+    "date" : "2026-11-01",
+    "amount" : 2586974.0,
+    "budget_weight" : 0.0
+  } ],
+  "historical_months" : [ {
+    "year" : 2026,
+    "month" : 3,
+    "total_sales" : 5.5185362E7,
+    "goal" : 1.0E7,
+    "daily_sales" : [ {
+      "date" : "2026-03-04",
+      "amount" : 5000000.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-03-05",
+      "amount" : 4208151.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-03-06",
+      "amount" : 3158151.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-03-31",
+      "amount" : 1.0,
+      "budget_weight" : 0.0
+    } ]
+  }, {
+    "year" : 2026,
+    "month" : 4,
+    "total_sales" : 7.8659302E7,
+    "goal" : 8.738333E7,
+    "daily_sales" : [ {
+      "date" : "2026-04-30",
+      "amount" : 3771512.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-04-29",
+      "amount" : 3267899.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-04-28",
+      "amount" : 528991.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-04-26",
+      "amount" : 5070915.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-04-25",
+      "amount" : 1755882.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-04-24",
+      "amount" : 2410420.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-04-23",
+      "amount" : 1050168.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-04-22",
+      "amount" : 3015630.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-04-20",
+      "amount" : 1175966.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-04-19",
+      "amount" : 4997899.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-04-18",
+      "amount" : 3368319.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-04-17",
+      "amount" : 3368907.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-04-16",
+      "amount" : 2536806.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-04-15",
+      "amount" : 4082605.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-04-13",
+      "amount" : 2276218.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-04-12",
+      "amount" : 5141176.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-04-11",
+      "amount" : 2813529.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-04-10",
+      "amount" : 3570168.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-04-09",
+      "amount" : 2814033.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-04-08",
+      "amount" : 3603529.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-04-07",
+      "amount" : -327648.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-04-06",
+      "amount" : 1537226.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-04-05",
+      "amount" : 3581831.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-04-04",
+      "amount" : 5073865.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-04-03",
+      "amount" : 1747226.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-04-02",
+      "amount" : 2813949.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-04-01",
+      "amount" : 3612268.0,
+      "budget_weight" : 0.0
+    } ]
+  }, {
+    "year" : 2026,
+    "month" : 5,
+    "total_sales" : 8.4290907E7,
+    "goal" : 9.4658334E7,
+    "daily_sales" : [ {
+      "date" : "2026-05-31",
+      "amount" : 3024033.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-05-30",
+      "amount" : 4082605.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-05-29",
+      "amount" : 4637310.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-05-28",
+      "amount" : 4183361.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-05-27",
+      "amount" : 1100420.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-05-25",
+      "amount" : 957479.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-05-24",
+      "amount" : 2940000.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-05-23",
+      "amount" : 1646470.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-05-22",
+      "amount" : 3334705.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-05-21",
+      "amount" : 1285210.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-05-20",
+      "amount" : 1654705.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-05-19",
+      "amount" : -403278.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-05-18",
+      "amount" : 4611176.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-05-17",
+      "amount" : 3746302.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-05-16",
+      "amount" : 5401260.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-05-15",
+      "amount" : 2679495.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-05-14",
+      "amount" : 2410705.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-05-13",
+      "amount" : 3065882.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-05-11",
+      "amount" : 3309831.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-05-10",
+      "amount" : 3720857.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-05-09",
+      "amount" : 5577848.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-05-08",
+      "amount" : 4611428.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-05-07",
+      "amount" : 3074655.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-05-06",
+      "amount" : 2276453.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-05-04",
+      "amount" : 2608789.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-05-03",
+      "amount" : 2326554.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-05-02",
+      "amount" : 2007815.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-05-01",
+      "amount" : 4418823.0,
+      "budget_weight" : 0.0
+    } ]
+  }, {
+    "year" : 2026,
+    "month" : 6,
+    "total_sales" : 8.9602857E7,
+    "goal" : 2.925E7,
+    "daily_sales" : [ {
+      "date" : "2026-06-30",
+      "amount" : 0.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-06-29",
+      "amount" : 3232810.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-06-28",
+      "amount" : 5185025.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-06-27",
+      "amount" : 3182373.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-06-26",
+      "amount" : 5005075.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-06-25",
+      "amount" : 3020962.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-06-24",
+      "amount" : 3284857.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-06-23",
+      "amount" : 0.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-06-22",
+      "amount" : 1785831.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-06-21",
+      "amount" : 4322941.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-06-20",
+      "amount" : 4732857.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-06-19",
+      "amount" : 5199663.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-06-18",
+      "amount" : 7455932.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-06-17",
+      "amount" : 2436117.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-06-15",
+      "amount" : 4258941.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-06-14",
+      "amount" : 3664945.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-06-13",
+      "amount" : 5586134.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-06-12",
+      "amount" : 2639310.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-06-11",
+      "amount" : 3345058.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-06-10",
+      "amount" : 2103008.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-06-09",
+      "amount" : -193194.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-06-08",
+      "amount" : 3133193.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-06-07",
+      "amount" : 2494957.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-06-06",
+      "amount" : 3562016.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-06-05",
+      "amount" : 4956302.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-06-04",
+      "amount" : 1973865.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-06-03",
+      "amount" : 1058319.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-06-01",
+      "amount" : 2175546.0,
+      "budget_weight" : 0.0
+    } ]
+  }, {
+    "year" : 2026,
+    "month" : 7,
+    "total_sales" : 7.7854886E7,
+    "goal" : 6.2975E7,
+    "daily_sales" : [ {
+      "date" : "2026-07-27",
+      "amount" : 0.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-07-26",
+      "amount" : -445295.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-07-25",
+      "amount" : -285631.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-07-23",
+      "amount" : 4091268.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-07-22",
+      "amount" : 1951310.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-07-21",
+      "amount" : -833320.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-07-20",
+      "amount" : 7998537.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-07-19",
+      "amount" : 3930932.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-07-18",
+      "amount" : 4504932.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-07-17",
+      "amount" : 1394558.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-07-16",
+      "amount" : 1883378.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-07-15",
+      "amount" : 1296857.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-07-14",
+      "amount" : -705631.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-07-13",
+      "amount" : 4287478.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-07-12",
+      "amount" : 8889319.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-07-11",
+      "amount" : 3283705.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-07-10",
+      "amount" : 4222529.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-07-09",
+      "amount" : 2559894.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-07-08",
+      "amount" : 5945453.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-07-07",
+      "amount" : -176303.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-07-06",
+      "amount" : 3678865.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-07-05",
+      "amount" : 4612184.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-07-04",
+      "amount" : 4216890.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-07-03",
+      "amount" : 1772521.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-07-02",
+      "amount" : 4939747.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-07-01",
+      "amount" : 4840693.0,
+      "budget_weight" : 0.0
+    } ]
+  }, {
+    "year" : 2026,
+    "month" : 8,
+    "total_sales" : 6.0369966E7,
+    "goal" : 0.0,
+    "daily_sales" : [ {
+      "date" : "2026-08-31",
+      "amount" : 2813865.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-08-30",
+      "amount" : 6534789.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-08-29",
+      "amount" : 4401428.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-08-28",
+      "amount" : 4602857.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-08-27",
+      "amount" : 3796722.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-08-26",
+      "amount" : 3897731.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-08-24",
+      "amount" : 5180596.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-08-23",
+      "amount" : 7035714.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-08-21",
+      "amount" : 2587226.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-08-20",
+      "amount" : 1461428.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-08-19",
+      "amount" : 302268.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-08-18",
+      "amount" : 1125294.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-08-17",
+      "amount" : 4250117.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-08-16",
+      "amount" : 5064957.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-08-15",
+      "amount" : 3602050.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-08-14",
+      "amount" : 1142436.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-08-13",
+      "amount" : 3007226.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-08-04",
+      "amount" : -235236.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-08-01",
+      "amount" : -201513.0,
+      "budget_weight" : 0.0
+    } ]
+  }, {
+    "year" : 2026,
+    "month" : 9,
+    "total_sales" : 8.5103016E7,
+    "goal" : 4200000.0,
+    "daily_sales" : [ {
+      "date" : "2026-09-30",
+      "amount" : 1614336.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-09-28",
+      "amount" : 7320663.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-09-27",
+      "amount" : 5535848.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-09-26",
+      "amount" : 4915403.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-09-25",
+      "amount" : 4293932.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-09-24",
+      "amount" : 3316680.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-09-23",
+      "amount" : 2016016.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-09-22",
+      "amount" : -1.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-09-21",
+      "amount" : 2995008.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-09-20",
+      "amount" : 0.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-09-19",
+      "amount" : 6614033.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-09-18",
+      "amount" : 1873831.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-09-17",
+      "amount" : 2259327.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-09-16",
+      "amount" : 2360336.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-09-15",
+      "amount" : 3477478.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-09-14",
+      "amount" : 2629025.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-09-13",
+      "amount" : 2284621.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-09-12",
+      "amount" : 2343193.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-09-11",
+      "amount" : 1839579.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-09-10",
+      "amount" : 2528403.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-09-09",
+      "amount" : 3334873.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-09-08",
+      "amount" : -235211.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-09-07",
+      "amount" : 2393697.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-09-06",
+      "amount" : 2319899.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-09-05",
+      "amount" : 8022016.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-09-04",
+      "amount" : 2178974.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-09-03",
+      "amount" : 4048991.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-09-02",
+      "amount" : 2822050.0,
+      "budget_weight" : 0.0
+    } ]
+  }, {
+    "year" : 2026,
+    "month" : 10,
+    "total_sales" : 1.06698117E8,
+    "goal" : 8.1E7,
+    "daily_sales" : [ {
+      "date" : "2026-10-31",
+      "amount" : 3536000.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-10-30",
+      "amount" : 1982436.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-10-29",
+      "amount" : 2629411.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-10-28",
+      "amount" : 2310252.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-10-26",
+      "amount" : 3782672.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-10-25",
+      "amount" : 3871663.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-10-24",
+      "amount" : 3588394.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-10-23",
+      "amount" : 2487327.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-10-22",
+      "amount" : 2154478.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-10-21",
+      "amount" : 3128109.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-10-20",
+      "amount" : -336051.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-10-19",
+      "amount" : 4149579.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-10-18",
+      "amount" : 4678319.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-10-17",
+      "amount" : 3970731.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-10-16",
+      "amount" : 1478184.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-10-15",
+      "amount" : 3796386.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-10-14",
+      "amount" : 3796890.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-10-12",
+      "amount" : 6113773.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-10-11",
+      "amount" : 3349655.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-10-10",
+      "amount" : 7790915.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-10-09",
+      "amount" : 3774857.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-10-08",
+      "amount" : 6124067.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-10-07",
+      "amount" : 4426479.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-10-06",
+      "amount" : -629916.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-10-05",
+      "amount" : 6183907.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-10-04",
+      "amount" : 8031529.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-10-03",
+      "amount" : 5831319.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-10-02",
+      "amount" : 1866067.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-10-01",
+      "amount" : 2830672.0,
+      "budget_weight" : 0.0
+    } ]
+  }, {
+    "year" : 2026,
+    "month" : 12,
+    "total_sales" : 1.0005394E7,
+    "goal" : 4285714.285714285,
+    "daily_sales" : [ {
+      "date" : "2026-12-04",
+      "amount" : 4871848.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-12-03",
+      "amount" : 3520857.0,
+      "budget_weight" : 0.0
+    }, {
+      "date" : "2026-12-02",
+      "amount" : 1612689.0,
+      "budget_weight" : 0.0
+    } ]
+  } ],
+  "daily_budget" : [ {
+    "date" : "2026-11-01",
+    "amount" : 6750000.0,
+    "budget_weight" : 0.05
+  }, {
+    "date" : "2026-11-02",
+    "amount" : 5400000.0,
+    "budget_weight" : 0.04
+  }, {
+    "date" : "2026-11-03",
+    "amount" : 3600000.0,
+    "budget_weight" : 0.02
+  }, {
+    "date" : "2026-11-04",
+    "amount" : 3600000.0,
+    "budget_weight" : 0.02
+  }, {
+    "date" : "2026-11-05",
+    "amount" : 3600000.0,
+    "budget_weight" : 0.02
+  }, {
+    "date" : "2026-11-06",
+    "amount" : 4050000.0,
+    "budget_weight" : 0.03
+  }, {
+    "date" : "2026-11-07",
+    "amount" : 5400000.0,
+    "budget_weight" : 0.04
+  }, {
+    "date" : "2026-11-08",
+    "amount" : 5400000.0,
+    "budget_weight" : 0.04
+  }, {
+    "date" : "2026-11-09",
+    "amount" : 3600000.0,
+    "budget_weight" : 0.02
+  }, {
+    "date" : "2026-11-10",
+    "amount" : 3600000.0,
+    "budget_weight" : 0.02
+  }, {
+    "date" : "2026-11-11",
+    "amount" : 2160000.0,
+    "budget_weight" : 0.02
+  }, {
+    "date" : "2026-11-12",
+    "amount" : 2160000.0,
+    "budget_weight" : 0.02
+  }, {
+    "date" : "2026-11-13",
+    "amount" : 2700000.0,
+    "budget_weight" : 0.03
+  }, {
+    "date" : "2026-11-14",
+    "amount" : 3600000.0,
+    "budget_weight" : 0.04
+  }, {
+    "date" : "2026-11-15",
+    "amount" : 3600000.0,
+    "budget_weight" : 0.04
+  }, {
+    "date" : "2026-11-16",
+    "amount" : 1800000.0,
+    "budget_weight" : 0.02
+  }, {
+    "date" : "2026-11-17",
+    "amount" : 2160000.0,
+    "budget_weight" : 0.02
+  }, {
+    "date" : "2026-11-18",
+    "amount" : 2160000.0,
+    "budget_weight" : 0.02
+  }, {
+    "date" : "2026-11-19",
+    "amount" : 2160000.0,
+    "budget_weight" : 0.02
+  }, {
+    "date" : "2026-11-20",
+    "amount" : 2700000.0,
+    "budget_weight" : 0.03
+  }, {
+    "date" : "2026-11-21",
+    "amount" : 3600000.0,
+    "budget_weight" : 0.04
+  }, {
+    "date" : "2026-11-22",
+    "amount" : 3600000.0,
+    "budget_weight" : 0.04
+  }, {
+    "date" : "2026-11-23",
+    "amount" : 2160000.0,
+    "budget_weight" : 0.02
+  }, {
+    "date" : "2026-11-24",
+    "amount" : 2160000.0,
+    "budget_weight" : 0.02
+  }, {
+    "date" : "2026-11-25",
+    "amount" : 1542857.142857143,
+    "budget_weight" : 0.02
+  }, {
+    "date" : "2026-11-26",
+    "amount" : 1542857.142857143,
+    "budget_weight" : 0.02
+  }, {
+    "date" : "2026-11-27",
+    "amount" : 6171428.571428572,
+    "budget_weight" : 0.08
+  }, {
+    "date" : "2026-11-28",
+    "amount" : 6942857.142857143,
+    "budget_weight" : 0.09
+  }, {
+    "date" : "2026-11-29",
+    "amount" : 6942857.142857143,
+    "budget_weight" : 0.09
+  }, {
+    "date" : "2026-11-30",
+    "amount" : 1542857.142857143,
+    "budget_weight" : 0.02
+  } ]
+}

@@ -4,7 +4,6 @@ import com.fcastro.backend_kpis_management.model.entities.Adviser;
 import com.fcastro.backend_kpis_management.model.entities.ScheduleSlot;
 import com.fcastro.backend_kpis_management.model.entities.WeeklySchedule;
 import com.fcastro.backend_kpis_management.model.enums.TeamRole;
-import com.fcastro.backend_kpis_management.repositories.WeeklyScheduleRepository;
 import lombok.RequiredArgsConstructor;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.ss.util.CellRangeAddress;
@@ -50,15 +49,18 @@ public class ScheduleExcelExportService {
         TeamRole.AUXILIARY, "AUX OPERATIVO"
     );
 
-    private final WeeklyScheduleRepository scheduleRepo;
+    private final ScheduleService scheduleService;
+
+    /** Archivo generado y el nombre con que se descarga. */
+    public record Export(String fileName, byte[] bytes) {}
 
     @Transactional(readOnly = true)
-    public byte[] buildFormat1(Long scheduleId) {
-        WeeklySchedule schedule = scheduleRepo.findById(scheduleId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
-                        "Horario no encontrado: " + scheduleId));
+    public Export buildFormat1(Long storeId, Long scheduleId) {
+        WeeklySchedule schedule = scheduleService.requireSchedule(storeId, scheduleId);
+        String store = schedule.getStore().getName().toUpperCase(Locale.ROOT);
         try {
-            return build(schedule);
+            return new Export("HORARIO SEMANAL " + store + " " + schedule.getWeekStart() + ".xlsx",
+                    build(schedule, store));
         } catch (IOException e) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
                     "Error generando el archivo Excel");
@@ -67,7 +69,7 @@ public class ScheduleExcelExportService {
 
     // ─── Builder ─────────────────────────────────────────────────────────────────
 
-    private byte[] build(WeeklySchedule schedule) throws IOException {
+    private byte[] build(WeeklySchedule schedule, String storeName) throws IOException {
         try (Workbook wb = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             Sheet sheet = wb.createSheet("HORARIO");
 
@@ -88,7 +90,7 @@ public class ScheduleExcelExportService {
 
             writeTitle(sheet, s);
             addLogos(wb, sheet);
-            writeStoreName(sheet, s);
+            writeStoreName(sheet, s, storeName);
             writeWeekRange(sheet, s, schedule);
             writeHeaders(sheet, s, schedule);
             writeEmployeeRows(sheet, s, schedule);
@@ -177,11 +179,11 @@ public class ScheduleExcelExportService {
 
     // ─── Row 2: Nombre de la tienda ───────────────────────────────────────────────
 
-    private void writeStoreName(Sheet sheet, Styles s) {
+    private void writeStoreName(Sheet sheet, Styles s, String storeName) {
         Row row = sheet.createRow(1);
         row.setHeightInPoints(24.95f);
         Cell cell = row.createCell(0);
-        cell.setCellValue("TIENDA : LA ESTACION");
+        cell.setCellValue("TIENDA : " + storeName);
         cell.setCellStyle(s.storeHeader);
         sheet.addMergedRegion(new CellRangeAddress(1, 1, 0, 10));
         applyBordersToMerge(sheet, s.storeHeader, 1, 1, 0, 10);

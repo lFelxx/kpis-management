@@ -12,5 +12,5 @@ public interface ScheduleGeneratorService {
      *   - Co-Admin: siempre en turno contrario al Admin.
      *   - Asesores/Auxiliares: rotación equitativa apertura/cierre.
      */
-    WeeklyScheduleResponse generate(Long scheduleId);
+    WeeklyScheduleResponse generate(Long storeId, Long scheduleId);
 }

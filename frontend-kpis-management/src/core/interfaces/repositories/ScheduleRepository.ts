@@ -16,6 +16,7 @@ export interface ScheduleRepository {
   getConfig(): Promise<ScheduleConfig>;
   saveConfig(cfg: Partial<ScheduleConfig>): Promise<ScheduleConfig>;
   clearSlots(id: number): Promise<WeeklySchedule>;
-  exportExcel(id: number): Promise<Blob>;
+  /** filename viene del header Content-Disposition (null si el backend no lo manda). */
+  exportExcel(id: number): Promise<{ blob: Blob; filename: string | null }>;
   reorderTeam(adviserIds: number[]): Promise<void>;
 }

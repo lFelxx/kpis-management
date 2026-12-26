@@ -1,6 +1,6 @@
-import React, { useEffect } from "react";
+import { Fragment, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useLocation } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import { Sidebar } from "./Sidebar";
 import { OnboardingWizard } from "./OnboardingWizard";
 import { useSidebarStore } from "../stores/ui/sidebar.store";
@@ -8,12 +8,18 @@ import { useIsMobile } from "../hooks/useIsMobile";
 import { useOnboardingStore } from "../stores/ui/onboarding.store";
 import { useTourStore } from "../stores/ui/tour.store";
 import { FiMenu } from "react-icons/fi";
+import { StoreSwitcher } from "./StoreSwitcher";
+import { useCanSeeOverview } from "../routes/RequireOverview";
+import { STORELESS_PATHS } from "../../core/domain/auth/roles";
 
-interface LayoutProps {
-  children: React.ReactNode;
-}
+import { useStoreSelectionStore } from "../stores/store/useStoreSelectionStore";
 
-export const Layout: React.FC<LayoutProps> = ({ children }) => {
+/**
+ * Marco de todas las pantallas privadas. Es una ruta padre: al navegar solo cambia el <Outlet />,
+ * el sidebar y la barra de tienda se quedan montados (antes cada ruta montaba su propio Layout).
+ */
+export const Layout = () => {
+  const storeId = useStoreSelectionStore((s) => s.storeId);
   const { isCollapsed, isMobileOpen, openMobile, closeMobile } = useSidebarStore();
   const { visible: onboardingVisible, dismiss: dismissOnboarding } = useOnboardingStore();
   // La guía de bienvenida espera a que se revise si hay recorrido de novedades, que la reemplaza
@@ -22,6 +28,8 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
   const showOnboarding = onboardingVisible && releaseChecked && !tourActive;
   const isMobile = useIsMobile();
   const { pathname } = useLocation();
+  // Quien ve varias tiendas necesita saber siempre en cuál está; las pantallas sin tienda no lo muestran
+  const showStoreBar = useCanSeeOverview() && !STORELESS_PATHS.includes(pathname);
 
   useEffect(() => {
     closeMobile();
@@ -77,7 +85,13 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
           </div>
         )}
 
-        {children}
+        {showStoreBar && (
+          <div className="px-4 pt-4 sm:px-6 sm:pt-6 lg:px-8 lg:pt-8">
+            <div className="mx-auto max-w-[1600px]"><StoreSwitcher /></div>
+          </div>
+        )}
+        {/* Cambiar de tienda remonta solo la página, que vuelve a pedir sus datos */}
+        <Fragment key={storeId ?? 'none'}><Outlet /></Fragment>
       </motion.main>
 
       <AnimatePresence>

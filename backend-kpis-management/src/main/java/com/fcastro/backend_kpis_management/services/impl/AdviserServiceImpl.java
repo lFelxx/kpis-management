@@ -5,11 +5,13 @@ import java.time.temporal.WeekFields;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
 
 import com.fcastro.backend_kpis_management.exceptions.AdviserNotFoundException;
+import com.fcastro.backend_kpis_management.exceptions.BusinessException;
 import com.fcastro.backend_kpis_management.mapper.AdviserMapper;
 import com.fcastro.backend_kpis_management.model.dto.adviser.AdviserRequest;
 import com.fcastro.backend_kpis_management.model.dto.adviser.AdviserResponse;
@@ -18,12 +20,14 @@ import com.fcastro.backend_kpis_management.model.dto.sale.WeekSale;
 import com.fcastro.backend_kpis_management.model.entities.Adviser;
 import com.fcastro.backend_kpis_management.model.entities.Goal;
 import com.fcastro.backend_kpis_management.model.entities.Sale;
+import com.fcastro.backend_kpis_management.model.enums.AdviserStatus;
 import com.fcastro.backend_kpis_management.model.enums.TeamRole;
 import com.fcastro.backend_kpis_management.repositories.AdviserRepository;
 import com.fcastro.backend_kpis_management.repositories.BudgetTemplateRepository;
 import com.fcastro.backend_kpis_management.repositories.GoalRepository;
 import com.fcastro.backend_kpis_management.repositories.MonthlySummaryRepository;
 import com.fcastro.backend_kpis_management.repositories.SaleRepository;
+import com.fcastro.backend_kpis_management.repositories.StoreRepository;
 import com.fcastro.backend_kpis_management.services.AdviserService;
 import com.fcastro.backend_kpis_management.services.BudgetTemplateService;
 import com.fcastro.backend_kpis_management.services.CommissionService;
@@ -51,78 +55,107 @@ public class AdviserServiceImpl implements AdviserService {
     private final AdviserMapper adviserMapper;
     private final CommissionService commissionService;
     private final MonthlySummaryRepository monthlySummaryRepository;
+    private final StoreRepository storeRepository;
 
     @Override
-    public List<AdviserResponse> getAdvisers(LocalDate cutoffDate, boolean sellingOnly) {
+    public List<AdviserResponse> getAdvisers(Long storeId, LocalDate cutoffDate, boolean sellingOnly) {
         log.info("Obteniendo lista de asesores");
         List<Adviser> advisers = sellingOnly
-                ? adviserRepository.findAllActiveSellingAdvisers(TeamRole.NON_SELLING)
-                : adviserRepository.findAll();
+                ? adviserRepository.findActiveSellingByStore(storeId, TeamRole.NON_SELLING)
+                : adviserRepository.findVisibleByStore(storeId);
         List<AdviserResponse> responses = adviserMapper.toResponseList(advisers);
-        enrichGoal(responses, cutoffDate);
-        enrichSales(responses, cutoffDate);
-        enrichCommission(responses, cutoffDate);
+        enrichGoal(storeId, responses, cutoffDate);
+        enrichSales(storeId, responses, cutoffDate);
+        enrichCommission(storeId, responses, cutoffDate);
         return responses;
     }
 
     @Override
-    public AdviserResponse getAdviserById(Long id) {
+    public AdviserResponse getAdviserById(Long storeId, Long id) {
         Adviser adviser = adviserRepository.findByIdWithMonthlySummaries(id)
             .orElseThrow(() -> new AdviserNotFoundException(ADVISER_NOT_FOUND));
+        checkStore(adviser, storeId);
+        if (adviser.getStatus() == AdviserStatus.DELETED) throw new AdviserNotFoundException(ADVISER_NOT_FOUND);
         AdviserResponse response = adviserMapper.tResponse(adviser);
         LocalDate yesterday = LocalDate.now().minusDays(1);
-        enrichGoal(response, yesterday);
-        enrichCommission(response, yesterday);
+        enrichGoal(storeId, response, yesterday);
+        enrichCommission(storeId, response, yesterday);
         return response;
     }
 
     @Override
-    public List<Double> getMonthlyCommissions(Long adviserId, int year) {
+    public List<Double> getMonthlyCommissions(Long storeId, Long adviserId, int year) {
         Adviser adviser = adviserRepository.findByIdWithMonthlySummaries(adviserId)
                 .orElseThrow(() -> new AdviserNotFoundException(ADVISER_NOT_FOUND));
-        return commissionService.computeMonthlyCommissionsForAdviser(adviser, year);
+        checkStore(adviser, storeId);
+        return commissionService.computeMonthlyCommissionsForAdviser(storeId, adviser, year);
     }
 
     @Override
-    public AdviserResponse create(AdviserRequest adviser) {
+    public AdviserResponse create(Long storeId, AdviserRequest adviser) {
         log.info("Creando nuevo asesor: {} {}", adviser.getName(), adviser.getLastName());
-        Adviser newAdviser = adviserRepository.save(adviserMapper.toEntity(adviser));
+        Adviser entity = adviserMapper.toEntity(adviser);
+        entity.setStore(storeRepository.getReferenceById(storeId));
+        Adviser newAdviser = adviserRepository.save(entity);
         createGoalIfPresent(adviser, newAdviser);
-        return buildEnrichedResponse(newAdviser.getId());
+        return buildEnrichedResponse(storeId, newAdviser.getId());
     }
 
     @Override
-    public AdviserResponse update(Long id, AdviserRequest adviser) {
+    public AdviserResponse update(Long storeId, Long id, AdviserRequest adviser) {
         log.info("Actualizando asesor con ID: {}", id);
-        Adviser entity = adviserRepository.findById(id)
-            .orElseThrow(() -> new AdviserNotFoundException(ADVISER_NOT_FOUND));
+        Adviser entity = requireEditable(storeId, id);
 
         entity.setName(adviser.getName());
         entity.setLastname(adviser.getLastName());
-        entity.setActive(adviser.getActive());
+        entity.setStatus(AdviserStatus.fromActive(adviser.getActive()));
         entity.setUpt(adviser.getUpt());
         if (adviser.getTeamRole() != null) entity.setTeamRole(adviser.getTeamRole());
         entity.setRestDay(adviser.getRestDay());
 
         AdviserResponse response = adviserMapper.tResponse(adviserRepository.save(entity));
         LocalDate yesterday = LocalDate.now().minusDays(1);
-        enrichGoal(response, yesterday);
-        enrichCommission(response, yesterday);
+        enrichGoal(storeId, response, yesterday);
+        enrichCommission(storeId, response, yesterday);
         return response;
     }
 
     @Override
-    public void delete(Long id) {
+    public void delete(Long storeId, Long id) {
         log.info("Eliminando asesor con ID: {}", id);
-        adviserRepository.deleteById(id);
+        // Borrado lógico (spec §5): conserva ventas e historial; el asesor deja de listarse.
+        requireEditable(storeId, id).setStatus(AdviserStatus.DELETED);
     }
 
     @Override
-    public WeekSale addSale(SaleRequest request) {
+    public Adviser requireEditable(Long storeId, Long adviserId) {
+        Adviser adviser = adviserRepository.findById(adviserId)
+                .orElseThrow(() -> new AdviserNotFoundException(ADVISER_NOT_FOUND));
+        checkStore(adviser, storeId);
+        if (adviser.getStatus() == AdviserStatus.DELETED) throw new BusinessException("El asesor está eliminado");
+        return adviser;
+    }
+
+    @Override
+    public Adviser requireReadable(Long storeId, Long adviserId) {
+        Adviser adviser = adviserRepository.findById(adviserId)
+                .orElseThrow(() -> new AdviserNotFoundException(ADVISER_NOT_FOUND));
+        checkStore(adviser, storeId);
+        if (adviser.getStatus() == AdviserStatus.DELETED) throw new AdviserNotFoundException(ADVISER_NOT_FOUND);
+        return adviser;
+    }
+
+    private static void checkStore(Adviser adviser, Long storeId) {
+        if (!adviser.getStore().getId().equals(storeId)) {
+            throw new AccessDeniedException("El asesor pertenece a otra tienda");
+        }
+    }
+
+    @Override
+    public WeekSale addSale(Long storeId, SaleRequest request) {
         log.info("Agregando venta para asesor ID: {} - Monto: {}", request.getAdviserId(), request.getAmount());
 
-        Adviser adviser = adviserRepository.findById(request.getAdviserId())
-                .orElseThrow(() -> new AdviserNotFoundException(ADVISER_NOT_FOUND));
+        Adviser adviser = requireEditable(storeId, request.getAdviserId());
 
         Sale sale = new Sale();
         sale.setAdviser(adviser);
@@ -147,23 +180,23 @@ public class AdviserServiceImpl implements AdviserService {
         goalRepository.saveAndFlush(goal);
     }
 
-    private AdviserResponse buildEnrichedResponse(Long adviserId) {
+    private AdviserResponse buildEnrichedResponse(Long storeId, Long adviserId) {
         entityManager.flush();
         entityManager.clear();
         Adviser adviser = adviserRepository.findByIdWithGoals(adviserId)
             .orElseThrow(() -> new AdviserNotFoundException(ADVISER_NOT_FOUND));
         AdviserResponse response = adviserMapper.tResponse(adviser);
         LocalDate yesterday = LocalDate.now().minusDays(1);
-        enrichGoal(response, yesterday);
-        enrichCommission(response, yesterday);
+        enrichGoal(storeId, response, yesterday);
+        enrichCommission(storeId, response, yesterday);
         return response;
     }
 
-    private void enrichSales(List<AdviserResponse> responses, LocalDate cutoffDate) {
+    private void enrichSales(Long storeId, List<AdviserResponse> responses, LocalDate cutoffDate) {
         if (responses == null || responses.isEmpty()) return;
         int year  = cutoffDate.getYear();
         int month = cutoffDate.getMonthValue();
-        Map<Long, Double> salesByAdviser = monthlySummaryRepository.findByYearAndMonth(year, month)
+        Map<Long, Double> salesByAdviser = monthlySummaryRepository.findByStoreAndYearAndMonth(storeId, year, month)
                 .stream()
                 .collect(java.util.stream.Collectors.toMap(
                         s -> s.getAdviser().getId(),
@@ -172,37 +205,37 @@ public class AdviserServiceImpl implements AdviserService {
         responses.forEach(r -> r.setCurrentMonthSales(salesByAdviser.getOrDefault(r.getId(), 0.0)));
     }
 
-    private void enrichGoal(AdviserResponse response, LocalDate cutoffDate) {
-        enrichGoal(List.of(response), cutoffDate);
+    private void enrichGoal(Long storeId, AdviserResponse response, LocalDate cutoffDate) {
+        enrichGoal(storeId, List.of(response), cutoffDate);
     }
 
-    private void enrichGoal(List<AdviserResponse> responses, LocalDate cutoffDate) {
+    private void enrichGoal(Long storeId, List<AdviserResponse> responses, LocalDate cutoffDate) {
         if (responses == null || responses.isEmpty()) return;
         int year  = cutoffDate.getYear();
         int month = cutoffDate.getMonthValue();
-        if (!budgetTemplateRepository.existsByYearAndMonth(year, month)) return;
+        if (!budgetTemplateRepository.existsByStoreIdAndYearAndMonth(storeId, year, month)) return;
         List<Long> ids = responses.stream().map(AdviserResponse::getId).toList();
         Map<Long, Double> goalsUpToDate = budgetTemplateService
-                .calculateGoalsUpToDatePerAdviser(year, month, cutoffDate, ids);
+                .calculateGoalsUpToDatePerAdviser(storeId, year, month, cutoffDate, ids);
         Map<Long, Double> fullMonthGoals = budgetTemplateService
-                .calculateFullMonthGoalsPerAdviser(year, month, ids);
+                .calculateFullMonthGoalsPerAdviser(storeId, year, month, ids);
         responses.forEach(r -> {
             r.setGoalValue(goalsUpToDate.getOrDefault(r.getId(), 0.0));
             r.setFullMonthGoal(fullMonthGoals.getOrDefault(r.getId(), 0.0));
         });
     }
 
-    private void enrichCommission(AdviserResponse response, LocalDate cutoffDate) {
-        enrichCommission(List.of(response), cutoffDate);
+    private void enrichCommission(Long storeId, AdviserResponse response, LocalDate cutoffDate) {
+        enrichCommission(storeId, List.of(response), cutoffDate);
     }
 
-    private void enrichCommission(List<AdviserResponse> responses, LocalDate cutoffDate) {
+    private void enrichCommission(Long storeId, List<AdviserResponse> responses, LocalDate cutoffDate) {
         if (responses == null || responses.isEmpty()) return;
-        double ach  = commissionService.computeStoreGoalAchievementPercent(cutoffDate.getYear(), cutoffDate.getMonthValue(), cutoffDate);
-        double rate = commissionService.computeEffectiveCommissionRatePercent(ach);
+        double ach  = commissionService.computeStoreGoalAchievementPercent(storeId, cutoffDate.getYear(), cutoffDate.getMonthValue(), cutoffDate);
+        double rate = commissionService.computeEffectiveCommissionRatePercent(storeId, ach);
         for (AdviserResponse r : responses) {
             double sales = r.getCurrentMonthSales() != null ? r.getCurrentMonthSales() : 0.0;
-            r.setCommission(commissionService.computeCommission(sales, ach));
+            r.setCommission(commissionService.computeCommission(storeId, sales, ach));
             r.setCommissionRatePercent(rate);
         }
     }

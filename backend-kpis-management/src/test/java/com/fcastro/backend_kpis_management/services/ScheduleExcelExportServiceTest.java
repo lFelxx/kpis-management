@@ -4,7 +4,7 @@ import com.fcastro.backend_kpis_management.model.entities.Adviser;
 import com.fcastro.backend_kpis_management.model.entities.ScheduleSlot;
 import com.fcastro.backend_kpis_management.model.entities.WeeklySchedule;
 import com.fcastro.backend_kpis_management.model.enums.TeamRole;
-import com.fcastro.backend_kpis_management.repositories.WeeklyScheduleRepository;
+import com.fcastro.backend_kpis_management.model.entities.Store;
 import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.HorizontalAlignment;
 import org.apache.poi.xssf.usermodel.XSSFCell;
@@ -27,7 +27,6 @@ import java.io.ByteArrayInputStream;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
-import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
@@ -35,7 +34,7 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class ScheduleExcelExportServiceTest {
 
-    @Mock private WeeklyScheduleRepository scheduleRepo;
+    @Mock private ScheduleService scheduleService;
     @InjectMocks private ScheduleExcelExportService service;
 
     private XSSFSheet sheet;
@@ -44,13 +43,14 @@ class ScheduleExcelExportServiceTest {
     void setUp() throws Exception {
         WeeklySchedule schedule = new WeeklySchedule();
         schedule.setId(1L);
+        schedule.setStore(storeLaEstacion());
         schedule.setWeekStart(LocalDate.of(2026, 10, 19));
         schedule.setWeekEnd(LocalDate.of(2026, 10, 25));
         schedule.setSlots(List.of(slot(1, 1, "Ana", "Ruiz"), slot(2, 1, "Ana", "Ruiz")));
 
-        when(scheduleRepo.findById(1L)).thenReturn(Optional.of(schedule));
+        when(scheduleService.requireSchedule(1L, 1L)).thenReturn(schedule);
 
-        byte[] bytes = service.buildFormat1(1L);
+        byte[] bytes = service.buildFormat1(1L, 1L).bytes();
         sheet = new XSSFWorkbook(new ByteArrayInputStream(bytes)).getSheetAt(0);
     }
 
@@ -160,15 +160,23 @@ class ScheduleExcelExportServiceTest {
 
         WeeklySchedule schedule = new WeeklySchedule();
         schedule.setId(2L);
+        schedule.setStore(storeLaEstacion());
         schedule.setWeekStart(LocalDate.of(2026, 10, 19));
         schedule.setWeekEnd(LocalDate.of(2026, 10, 25));
         schedule.setSlots(List.of(ana, beto));
-        when(scheduleRepo.findById(2L)).thenReturn(Optional.of(schedule));
+        when(scheduleService.requireSchedule(1L, 2L)).thenReturn(schedule);
 
-        XSSFSheet ordered = new XSSFWorkbook(new ByteArrayInputStream(service.buildFormat1(2L))).getSheetAt(0);
+        XSSFSheet ordered = new XSSFWorkbook(new ByteArrayInputStream(service.buildFormat1(1L, 2L).bytes())).getSheetAt(0);
 
         assertThat(ordered.getRow(5).getCell(0).getStringCellValue()).isEqualTo("BETO PAZ");
         assertThat(ordered.getRow(6).getCell(0).getStringCellValue()).isEqualTo("ANA RUIZ");
+    }
+
+    private static Store storeLaEstacion() {
+        Store store = new Store();
+        store.setId(1L);
+        store.setName("La Estación");
+        return store;
     }
 
     private void assertCrop(XSSFPicture picture, int left, int top, int right, int bottom) {

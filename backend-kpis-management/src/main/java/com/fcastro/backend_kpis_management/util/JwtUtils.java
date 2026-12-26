@@ -12,6 +12,8 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
 
+import com.fcastro.backend_kpis_management.services.impl.UserDetailsImpl;
+
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
@@ -29,11 +31,13 @@ public class JwtUtils {
     private long jwtExpiration;
 
 
-    public String genereteToken(UserDetails userDetails){
+    public String genereteToken(UserDetailsImpl userDetails){
         var claims = new HashMap<String, Object>();
 
-        // Se agrega informacion al token
-        claims.put("roles", userDetails.getAuthorities().stream()
+        // userId, rol y permisos; las tiendas NO van en el token (se calculan en cada request, §6.4)
+        claims.put("userId", userDetails.getId());
+        claims.put("role", userDetails.getRole().name());
+        claims.put("permissions", userDetails.getAuthorities().stream()
             .map(GrantedAuthority::getAuthority)
             .toList());
 

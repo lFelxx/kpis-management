@@ -1,7 +1,7 @@
 import { Dialog, DialogPanel, DialogTitle, Transition } from "@headlessui/react";
 import { useAdviserUI } from "../../../hooks/useAdviserUI";
 import { Fragment } from 'react';
-import { XMarkIcon } from "@heroicons/react/24/outline";
+import { HiOutlineXMark } from "react-icons/hi2";
 
 export const EditUptModal = () => {
     const {
@@ -51,7 +51,7 @@ export const EditUptModal = () => {
                       onClick={closeUptModal}
                       className="rounded-full p-2 bg-muted hover:bg-muted/80 transition"
                     >
-                      <XMarkIcon className="h-6 w-6 text-muted-foreground" />
+                      <HiOutlineXMark className="h-6 w-6 text-muted-foreground" />
                     </button>
                   </div>
 
