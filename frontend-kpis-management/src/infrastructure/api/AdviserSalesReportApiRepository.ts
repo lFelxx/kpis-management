@@ -13,7 +13,10 @@ export class AdviserSalesReportApiRepository implements AdviserSalesReportReposi
       { method: "POST", body: formData },
       { requireAuth: true }
     );
-    if (!response.ok) throw new Error("Error al procesar el archivo CSV");
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      throw new Error(error.message || "Error al procesar el archivo CSV");
+    }
     return response.json();
   }
 

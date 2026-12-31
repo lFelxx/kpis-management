@@ -11,6 +11,7 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.fcastro.backend_kpis_management.model.dto.error.ErrorResponse;
@@ -85,6 +86,11 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleConflict(DataIntegrityViolationException ex) {
         log.warn("Conflicto de integridad: {}", ex.getMostSpecificCause().getMessage());
         return build(HttpStatus.CONFLICT, "El registro entra en conflicto con uno existente");
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ErrorResponse> handleTooLarge(MaxUploadSizeExceededException ex) {
+        return build(HttpStatus.PAYLOAD_TOO_LARGE, "El archivo pasa de 25 MB, el máximo permitido");
     }
 
     @ExceptionHandler(Exception.class)
